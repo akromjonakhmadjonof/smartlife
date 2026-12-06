@@ -1,0 +1,8 @@
+.venv/
+venv/
+.idea/
+__pycache__/
+*.py[cod]
+.DS_Store
+data/
+smartlife_data.json*
