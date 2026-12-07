@@ -36,6 +36,9 @@ def plan_day(app, day, day_start, day_end, break_minutes):
         if block.task_id is not None:
             task_id = int(block.task_id)
             scheduled[task_id] = max(scheduled.get(task_id, time.min), block.end)
+            # Leave a break on both sides of an existing task.
+            start_minutes = max(0, block.start.hour * 60 + block.start.minute - break_minutes)
+            block.start = time(start_minutes // 60, start_minutes % 60)
             if block.end < day_end:
                 block.end = add_break(block.end, break_minutes, day_end)
 
@@ -78,6 +81,7 @@ def accept_plan(app, planned, preview):
     if preview is None:
         raise ValueError("Preview a plan before accepting it.")
     original, expected = preview
+    # Accept only the same tasks and activities shown in the preview.
     if app.to_dict() != original or [block.to_dict() for block in planned] != expected:
         raise ValueError("Tasks or activities changed. Preview the plan again.")
     schedule = Scheduler.from_dict(app.scheduler.to_dict())

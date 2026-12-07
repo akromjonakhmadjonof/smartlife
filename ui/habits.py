@@ -134,6 +134,7 @@ class HabitsPage(FeaturePage):
     def refresh(self):
         selected = clear_tree(self.tree)
         tracker = self.app.habits
+        # Summary cards always use today, even when checking in for an older date.
         today = date.today().isoformat()
         checked_in = 0
         best_streak = 0

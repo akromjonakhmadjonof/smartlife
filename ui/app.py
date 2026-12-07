@@ -22,8 +22,10 @@ class SmartLifeApp:
         self.root = root
         self.storage = storage if storage is not None else Storage(str(DEFAULT_DATA_PATH))
         self.load_warning = ""
+        self.saved_text = None
         self.reset_data()
         self.load_data()
+        self.saved_data = self.to_dict()
         self.tabs = {}
         root.title("SmartLife")
         root.geometry("1000x720")
@@ -105,8 +107,19 @@ class SmartLifeApp:
 
     def save(self):
         try:
-            Path(self.storage.path).parent.mkdir(parents=True, exist_ok=True)
-            self.storage.save(self.to_dict())
+            path = Path(self.storage.path)
+            current_text = path.read_text(encoding="utf-8") if path.exists() else None
+            # Keep another window's newer save safe.
+            if current_text != self.saved_text:
+                raise ValueError(
+                    "The saved file changed outside this window. "
+                    "Your changes are still in memory; the newer file was not overwritten."
+                )
+            data = self.to_dict()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            self.storage.save(data)
+            self.saved_text = json.dumps(data, indent=2)
+            self.saved_data = data
         except (OSError, ValueError, TypeError) as error:
             self.status.set("Changes are in memory. Saving failed; use Save to retry.")
             self.show_error(f"Could not save your changes: {error}")
@@ -118,7 +131,8 @@ class SmartLifeApp:
         messagebox.showerror("SmartLife", str(msg), parent=self.root)
 
     def on_close(self):
-        if self.save():
+        # An unchanged window can close without writing its old copy.
+        if self.to_dict() == self.saved_data or self.save():
             self.root.destroy()
 
     def reset_data(self):
@@ -131,10 +145,12 @@ class SmartLifeApp:
         original = Path(self.storage.path)
         backup = original.with_name(original.name + ".bak")
         counter = 1
+        # Keep earlier backups when more than one file needs recovery.
         while backup.exists():
             backup = original.with_name(original.name + f".bak.{counter}")
             counter += 1
         original.replace(backup)
+        self.saved_text = None
         self.reset_data()
         self.load_warning = (
             f"Could not read saved data: {reason}. The original is preserved at {backup}."
@@ -145,7 +161,8 @@ class SmartLifeApp:
         if not saved_path.exists():
             return
         try:
-            saved = json.loads(saved_path.read_text(encoding="utf-8"))
+            self.saved_text = saved_path.read_text(encoding="utf-8")
+            saved = json.loads(self.saved_text)
             if not isinstance(saved, dict):
                 raise ValueError("the file must contain a JSON object")
             data = empty_data()

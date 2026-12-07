@@ -9,6 +9,7 @@ def main():
     try:
         SmartLifeApp(root)
     except (OSError, ValueError) as error:
+        # Stop startup if the saved file cannot be opened safely.
         messagebox.showerror("SmartLife", f"Could not open your saved data: {error}", parent=root)
         root.destroy()
         return

@@ -82,6 +82,7 @@ class TasksPage(FeaturePage):
     def task_fields(self, task=None):
         choices = {"None": None}
         current_goal = "None"
+        # IDs distinguish goals that have the same title.
         for goal, depth in self.app.goals.traverse():
             label = f"{'  ' * depth}{goal.title} ({goal.id})"
             choices[label] = goal.id
@@ -185,6 +186,7 @@ class TasksPage(FeaturePage):
 
             def remove():
                 self.app.tasks.delete_task(task.id)
+                # Keep the activities, but remove their link to the deleted task.
                 for items in self.app.scheduler.items.values():
                     for item in items:
                         if item.task_id == str(task.id):

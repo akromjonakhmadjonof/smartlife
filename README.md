@@ -21,7 +21,9 @@ The interface uses native macOS Aqua controls when available, Montserrat when in
 - **Schedule:** add/edit/delete activities, browse dates and a month calendar, see task deadlines and overlapping activities, and preview/accept an automatic task plan. Existing task blocks are kept; repeated planning does not duplicate them.
 - **Habits:** add, rename, delete, historical check-ins and undo, current/best streaks, weekly completion, and history.
 
-Each successful change saves automatically. The **Save** button retries saving if needed; closing also saves. A failed save leaves the window open and retains changes in memory. **Refresh** redraws the current in-memory data without discarding unsaved changes.
+Each successful change saves automatically. The **Save** button retries saving if needed; closing saves any remaining changes. A failed save leaves the window open and retains changes in memory. **Refresh** redraws the current in-memory data without discarding unsaved changes.
+
+Use one app window at a time. Before saving, the app checks whether the file changed outside that window and refuses to overwrite a newer version. Closing an unchanged window does not write its old copy. This check does not merge edits or support simultaneous writes from multiple processes.
 
 Data is stored in `data/smartlife.json`, relative to this project rather than the terminal's working directory. This folder is ignored by Git. Damaged files are preserved as uniquely named `.bak` copies, and the app reports the recovery. Unreadable files prevent startup rather than being replaced.
 

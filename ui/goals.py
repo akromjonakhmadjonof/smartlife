@@ -106,6 +106,7 @@ class GoalsPage(FeaturePage):
         ):
 
             def remove():
+                # Unlink tasks from this goal and every subgoal before deleting them.
                 pending = [goal]
                 while pending:
                     current = pending.pop()
@@ -150,6 +151,7 @@ class GoalsPage(FeaturePage):
                 open_state[goal.id] = self.tree.item(goal.id, "open")
         selected = clear_tree(self.tree)
 
+        # The traversal depth tells us where each goal belongs in the tree.
         parents = []
         for goal, depth in goals:
             parents = parents[:depth]

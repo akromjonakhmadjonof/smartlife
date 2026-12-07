@@ -94,6 +94,7 @@ class SchedulePage(FeaturePage):
         event = self.selected_event()
         if event is None:
             return None
+        # Deadline rows belong to tasks, so only activity rows can be edited here.
         if event.kind != KIND_ACTIVITY:
             self.app.show_error("Edit task deadlines in the Tasks tab.")
             return None

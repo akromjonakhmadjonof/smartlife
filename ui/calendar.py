@@ -14,6 +14,7 @@ from ui.common import choose_id, clear_tree, make_tree, show_text
 
 
 def calendar_events(app, day):
+    # Show task deadlines and scheduled activities together.
     events = []
     for task in app.tasks.tasks_due_on(day):
         details = f"Priority: {task.priority}\nEstimated time: {task.estimated_minutes} minutes"

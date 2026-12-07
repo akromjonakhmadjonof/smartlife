@@ -115,7 +115,11 @@ def show_form(app, title, fields, on_submit):
         first = first or widget
 
     def submit(event=None):
-        values = {key: variable.get().strip() for key, variable in variables.items()}
+        # Keep dropdown labels exact; nested goals use leading spaces.
+        values = {}
+        for key, _, _, choices in fields:
+            value = variables[key].get()
+            values[key] = value.strip() if choices is None else value
         if app.perform(lambda: on_submit(values), f"{title} saved."):
             window.destroy()
 
@@ -134,6 +138,7 @@ def show_form(app, title, fields, on_submit):
 
 
 def show_text(app, title, text):
+    # Keep details usable when opened from a modal dialog.
     parent = app.root.grab_current() or app.root
     window = tk.Toplevel(parent)
     window.title(title)
