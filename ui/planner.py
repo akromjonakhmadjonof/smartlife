@@ -8,6 +8,7 @@ from core.schedule.scheduler import Scheduler
 from core.tasks.dependencies import CycleError
 from core.tasks.task_manager import TaskManager
 from ui.common import make_tree, show_text
+from ui.theme import setup_dialog
 
 
 def busy_blocks(app, day):
@@ -108,7 +109,7 @@ class PlannerWindow(tk.Toplevel):
         self.unscheduled = []
         self.preview_data = None
         self.title("Plan your day")
-        self.transient(app.root)
+        setup_dialog(self, app)
         self.geometry("740x560")
         self.minsize(650, 480)
         frame = ttk.Frame(self, padding=20)
@@ -132,7 +133,9 @@ class PlannerWindow(tk.Toplevel):
             ttk.Label(settings, text=label).pack(side="left", padx=(0, 5))
             ttk.Entry(settings, textvariable=variable, width=7).pack(side="left", padx=(0, 12))
             variable.trace_add("write", self.invalidate)
-        ttk.Button(settings, text="Preview", command=self.preview).pack(side="right")
+        ttk.Button(settings, text="Preview", command=self.preview, style="Primary.TButton").pack(
+            side="right"
+        )
         self.summary = tk.StringVar(self, value="Preview a plan before adding it to your schedule.")
         footer = ttk.Frame(frame)
         footer.pack(side="bottom", fill="x", pady=(12, 0))
@@ -144,7 +147,11 @@ class PlannerWindow(tk.Toplevel):
         )
         ttk.Button(buttons, text="Cancel", command=self.destroy).pack(side="right")
         self.accept_button = ttk.Button(
-            buttons, text="Accept plan", command=self.accept, state="disabled"
+            buttons,
+            text="Accept plan",
+            command=self.accept,
+            state="disabled",
+            style="Primary.TButton",
         )
         self.accept_button.pack(side="right", padx=6)
         self.tree = make_tree(frame, (("time", "Time", 140), ("task", "Task", 380)))

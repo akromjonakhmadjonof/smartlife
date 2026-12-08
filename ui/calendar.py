@@ -11,6 +11,7 @@ from core.schedule.calendar_logic import (
     shorten,
 )
 from ui.common import choose_id, clear_tree, make_tree, show_text
+from ui.theme import setup_dialog
 
 
 def calendar_events(app, day):
@@ -40,7 +41,7 @@ class CalendarWindow(tk.Toplevel):
         self.model = CalendarModel()
         self.model.select_day(day)
         self.title("Calendar")
-        self.transient(app.root)
+        setup_dialog(self, app)
         self.geometry("1000x760")
         self.minsize(840, 740)
         frame = ttk.Frame(self, padding=18)
@@ -86,7 +87,9 @@ class CalendarWindow(tk.Toplevel):
         ttk.Label(
             footer, text="! Overlap   · Today is marked   · Select a day to see all events"
         ).pack(side="left")
-        ttk.Button(footer, text="Use selected date", command=self.use_date).pack(side="right")
+        ttk.Button(
+            footer, text="Use selected date", command=self.use_date, style="Primary.TButton"
+        ).pack(side="right")
         self.tree = make_tree(
             frame, (("event", "Selected-day events", 650), ("status", "Status", 100))
         )
@@ -128,6 +131,7 @@ class CalendarWindow(tk.Toplevel):
             summary.configure(text="\n".join(lines))
             summary.bind("<Button-1>", lambda event, selected=day: self.select_day(selected))
             button.state(["pressed"] if day == self.model.selected else ["!pressed"])
+            button.configure(style="Primary.TButton" if day == self.model.selected else "TButton")
         self.day_label.configure(text=day_heading(self.model.selected))
         self.events = calendar_events(self.app, self.model.selected)
         clear_tree(self.tree)

@@ -12,6 +12,7 @@ from ui.common import (
     show_form,
     show_text,
 )
+from ui.theme import setup_dialog
 
 
 class TasksPage(FeaturePage):
@@ -56,8 +57,8 @@ class TasksPage(FeaturePage):
         links = add_buttons(
             bottom, (("Details", self.show_details), ("Due-date groups", self.show_due_groups))
         )
-        ttk.Label(links, textvariable=self.next_text, width=30).pack(
-            side="left", fill="x", expand=True, padx=(10, 0)
+        ttk.Label(bottom, textvariable=self.next_text, wraplength=420, style="Muted.TLabel").pack(
+            anchor="w", fill="x"
         )
 
         self.tree = make_tree(
@@ -200,7 +201,7 @@ class TasksPage(FeaturePage):
             return
         window = tk.Toplevel(self.app.root)
         window.title("Task dependencies")
-        window.transient(self.app.root)
+        setup_dialog(window, self.app)
         window.geometry("600x410")
         window.minsize(500, 340)
         frame = ttk.Frame(window, padding=20)
@@ -255,6 +256,7 @@ class TasksPage(FeaturePage):
             buttons,
             text="Add prerequisite",
             command=add_dependency,
+            style="Primary.TButton",
             state="normal" if choices else "disabled",
         ).pack(side="left")
         ttk.Button(buttons, text="Remove selected", command=remove_dependency).pack(

@@ -1,7 +1,8 @@
 import json
+from datetime import datetime
 from pathlib import Path
 import tkinter as tk
-from tkinter import font, messagebox, ttk
+from tkinter import messagebox, ttk
 
 from core.tasks.dependencies import CycleError
 from core.goals.goal_tree import GoalTree
@@ -13,6 +14,12 @@ from ui.goals import GoalsPage
 from ui.habits import HabitsPage
 from ui.schedule import SchedulePage
 from ui.tasks import TasksPage
+from ui.analytics import AnalyticsPage
+from ui.dashboard import DashboardPage
+from ui.settings import SettingsPage
+from ui.shell import AppShell
+from ui.common import make_tree, show_text
+from ui.theme import configure_style, setup_dialog
 
 DEFAULT_DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "smartlife.json"
 
@@ -27,64 +34,41 @@ class SmartLifeApp:
         self.load_data()
         self.saved_data = self.to_dict()
         self.tabs = {}
+        self.current_page = "Dashboard"
         root.title("SmartLife")
-        root.geometry("1000x720")
-        root.minsize(800, 640)
+        root.geometry("1440x900")
+        root.minsize(1260, 820)
         root.protocol("WM_DELETE_WINDOW", self.on_close)
-        self.status = tk.StringVar(root, value="Ready. Changes save automatically.")
-        self.style = ttk.Style(root)
-        if "aqua" in self.style.theme_names():
-            self.style.theme_use("aqua")
-        family = (
-            "Montserrat"
-            if "Montserrat" in font.families(root)
-            else font.nametofont("TkDefaultFont").actual("family")
-        )
-        self.body_font = font.Font(root=root, family=family, size=12)
-        for name in (
-            "TLabel",
-            "TButton",
-            "TNotebook.Tab",
-            "TLabelframe.Label",
-            "TEntry",
-            "TCombobox",
-            "TCheckbutton",
-            "Treeview",
-            "Treeview.Heading",
-        ):
-            self.style.configure(name, font=self.body_font)
-        self.style.configure("Treeview", rowheight=28)
-        root.option_add("*TCombobox*Listbox.font", self.body_font)
-        self.title_font = font.Font(root=root, family=family, size=22, weight="bold")
-        self.heading_font = font.Font(root=root, family=family, size=15, weight="bold")
-        self.value_font = font.Font(root=root, family=family, size=26)
-        container = ttk.Frame(root, padding=20)
-        container.pack(fill="both", expand=True)
-        toolbar = ttk.Frame(container)
-        toolbar.pack(fill="x", pady=(0, 14))
-        ttk.Label(toolbar, text="SmartLife", font=self.heading_font).pack(side="left")
-        ttk.Button(toolbar, text="Save", command=self.save).pack(side="right")
-        ttk.Button(toolbar, text="Refresh", command=self.refresh).pack(side="right", padx=6)
-        self.notebook = ttk.Notebook(container)
-        self.notebook.pack(fill="both", expand=True)
+        self.status = tk.StringVar(root, value="Changes save automatically.")
+        configure_style(self)
+        self.shell = AppShell(self)
+        self.notebook = self.shell.notebook
         self.notebook.enable_traversal()
         self.build_tabs()
-        ttk.Label(container, textvariable=self.status, wraplength=700).pack(
-            side="bottom", fill="x", pady=(12, 0), before=self.notebook
-        )
+        self.notebook.bind("<<NotebookTabChanged>>", self.page_changed)
+        root.bind("<Command-f>", lambda event: self.shell.search_entry.focus_set())
+        root.bind("<Control-f>", lambda event: self.shell.search_entry.focus_set())
+        self.select_page("Dashboard")
         self.refresh()
         if self.load_warning:
             self.status.set(self.load_warning)
-            root.after_idle(
-                lambda: messagebox.showwarning("SmartLife", self.load_warning, parent=root)
-            )
+            self.warning_job = root.after_idle(self.show_load_warning)
+            root.bind("<Destroy>", lambda event: root.after_cancel(self.warning_job)
+                      if event.widget is root and self.warning_job else None, add="+")
+
+    def show_load_warning(self):
+        self.warning_job = None
+        messagebox.showwarning("SmartLife", self.load_warning, parent=self.root)
 
     def build_tabs(self):
         for name, page_class in (
+            ("Dashboard", DashboardPage),
             ("Tasks", TasksPage),
             ("Goals", GoalsPage),
-            ("Schedule", SchedulePage),
             ("Habits", HabitsPage),
+            ("Schedule", SchedulePage),
+            ("Analytics", AnalyticsPage),
+            ("Settings", SettingsPage),
         ):
             page = page_class(self)
             self.tabs[name] = page
@@ -93,13 +77,111 @@ class SmartLifeApp:
     def refresh(self):
         for page in self.tabs.values():
             page.refresh()
+        self.shell.refresh()
+
+    def select_page(self, name):
+        self.current_page = name
+        self.notebook.select(self.tabs[name])
+        self.shell.draw_sidebar()
+
+    def page_changed(self, event=None):
+        selected = self.notebook.select()
+        if selected:
+            self.current_page = self.notebook.tab(selected, "text")
+            self.shell.draw_sidebar()
+
+    def new_task(self):
+        self.select_page("Tasks")
+        return self.tabs["Tasks"].add_task()
+
+    def open_task(self, task_id):
+        page = self.tabs["Tasks"]
+        page.search.set("")
+        page.view.set("All tasks")
+        self.select_page("Tasks")
+        page.tree.selection_set(str(task_id))
+        page.tree.see(str(task_id))
+        return page.edit_task()
+
+    def show_updates(self):
+        lines = []
+        for update in self.updates:
+            stamp = datetime.fromisoformat(update["at"]).strftime("%b %d, %I:%M %p")
+            lines.append(f"{update['title']}\n{update['detail']} · {stamp}")
+        return show_text(
+            self, "Recent updates", "\n\n".join(lines) or "Your changes will appear here."
+        )
+
+    def search_results(self, query):
+        query = query.strip().casefold()
+        if not query:
+            return []
+        results = [("Tasks", task.id, task.title) for task in self.tasks.search(query)]
+        results += [
+            ("Goals", goal.id, goal.title)
+            for goal, _ in self.goals.traverse()
+            if query in goal.title.casefold()
+        ]
+        results += [
+            ("Habits", habit.id, habit.name)
+            for habit in self.habits.habits.values()
+            if query in habit.name.casefold()
+        ]
+        return results
+
+    def show_search(self, query):
+        results = self.search_results(query)
+        window = tk.Toplevel(self.root)
+        setup_dialog(window, self)
+        window.title("Search results")
+        window.geometry("640x440")
+        frame = ttk.Frame(window, padding=24)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="Search results", font=self.heading_font).pack(anchor="w")
+        ttk.Label(frame, text=f"{len(results)} results for “{query}”", style="Muted.TLabel").pack(
+            anchor="w", pady=(4, 14)
+        )
+        tree = make_tree(frame, (("name", "Name", 390), ("area", "Area", 120)))
+        for index, (area, item_id, title) in enumerate(results):
+            tree.insert("", "end", iid=str(index), values=(title, area))
+
+        def open_result(event=None):
+            if not tree.selection():
+                return
+            area, item_id, _ = results[int(tree.selection()[0])]
+            window.destroy()
+            if area == "Tasks":
+                self.open_task(item_id)
+            else:
+                self.select_page(area)
+                self.tabs[area].tree.selection_set(item_id)
+                self.tabs[area].tree.see(item_id)
+
+        ttk.Button(frame, text="Open selected", style="Primary.TButton", command=open_result).pack(
+            anchor="e", pady=(14, 0)
+        )
+        tree.bind("<Double-1>", open_result)
+        window.bind("<Return>", open_result)
+        window.bind("<Escape>", lambda event: window.destroy())
+        window.grab_set()
+        return window
 
     def perform(self, callback, message="Changes saved."):
         try:
-            callback()
+            result = callback()
         except (ValueError, KeyError, TypeError, CycleError) as error:
             self.show_error(error)
             return False
+        # Record real changes only; the dashboard never invents activity.
+        self.updates.insert(
+            0,
+            {
+                "title": getattr(result, "title", getattr(result, "name", message.rstrip("."))),
+                "detail": message,
+                "at": datetime.now().isoformat(timespec="seconds"),
+            },
+        )
+        self.updates = self.updates[:50]
         self.refresh()
         if self.save():
             self.status.set(message)
@@ -140,6 +222,8 @@ class SmartLifeApp:
         self.goals = GoalTree()
         self.scheduler = Scheduler()
         self.habits = HabitTracker()
+        self.profile = {"name": "My profile", "subtitle": "SmartLife planner"}
+        self.updates = []
 
     def recover_data(self, reason):
         original = Path(self.storage.path)
@@ -192,6 +276,29 @@ class SmartLifeApp:
                         raise ValueError(f"activity '{item.activity}' links to a missing task")
             self.tasks, self.goals = tasks, goals
             self.scheduler, self.habits = scheduler, habits
+            self.profile = {"name": "My profile", "subtitle": "SmartLife planner"}
+            self.updates = []
+            interface = data.get("ui", {})
+            if isinstance(interface, dict):
+                profile = interface.get("profile", {})
+                if isinstance(profile, dict):
+                    for key in ("name", "subtitle"):
+                        if isinstance(profile.get(key), str) and (
+                            key == "subtitle" or profile[key].strip()
+                        ):
+                            self.profile[key] = profile[key].strip()
+                updates = interface.get("updates", [])
+                if isinstance(updates, list):
+                    for item in updates[:50]:
+                        if not isinstance(item, dict) or not all(
+                            isinstance(item.get(key), str) for key in ("title", "detail", "at")
+                        ):
+                            continue
+                        try:
+                            datetime.fromisoformat(item["at"])
+                        except ValueError:
+                            continue
+                        self.updates.append({key: item[key] for key in ("title", "detail", "at")})
         except (
             KeyError,
             TypeError,
@@ -237,4 +344,5 @@ class SmartLifeApp:
             "goals": self.goals.to_dict(),
             "schedule": self.scheduler.to_dict(),
             "habits": self.habits.to_dict(),
+            "ui": {"profile": dict(self.profile), "updates": [dict(item) for item in self.updates]},
         }

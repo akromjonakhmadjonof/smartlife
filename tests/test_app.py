@@ -27,7 +27,9 @@ class AppTests(unittest.TestCase):
     def test_tabs_can_be_selected(self):
         self.assertEqual(self.root.title(), "SmartLife")
         names = list(self.app.tabs)
-        self.assertEqual(names, ["Tasks", "Goals", "Schedule", "Habits"])
+        self.assertEqual(
+            names, ["Dashboard", "Tasks", "Goals", "Habits", "Schedule", "Analytics", "Settings"]
+        )
         for name in self.app.tabs:
             self.app.notebook.select(self.app.tabs[name])
             self.root.update()

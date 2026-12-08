@@ -35,12 +35,16 @@ class HabitsPage(FeaturePage):
 
         check_in = ttk.Frame(self.body)
         check_in.pack(fill="x", pady=(0, 10))
-        ttk.Label(check_in, text="Date (YYYY-MM-DD)").pack(side="left", padx=(0, 6))
+        ttk.Label(check_in, text="Date").pack(side="left", padx=(0, 6))
         self.check_in_day = tk.StringVar(master=app.root, value=date.today().isoformat())
         ttk.Entry(check_in, textvariable=self.check_in_day, width=12).pack(side="left", padx=(0, 6))
         ttk.Button(check_in, text="Today", command=self.select_today).pack(side="left", padx=(0, 4))
-        ttk.Button(check_in, text="Check in", command=self.check_in).pack(side="left", padx=(0, 4))
-        ttk.Button(check_in, text="Undo check-in", command=self.undo_check_in).pack(side="left")
+        actions = ttk.Frame(self.body)
+        actions.pack(fill="x", pady=(0, 10))
+        ttk.Button(actions, text="Check in", command=self.check_in, style="Primary.TButton").pack(
+            side="left", padx=(0, 4)
+        )
+        ttk.Button(actions, text="Undo check-in", command=self.undo_check_in).pack(side="left")
 
         ttk.Label(
             self.body,

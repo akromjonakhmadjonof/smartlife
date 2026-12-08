@@ -1,20 +1,21 @@
 import tkinter as tk
 from tkinter import ttk
-from tkinter.scrolledtext import ScrolledText
+
+from ui.theme import BG, BORDER, MUTED, PURPLE, SURFACE, TEXT, Card, setup_dialog
 
 
 class FeaturePage(ttk.Frame):
     def __init__(self, app, name, subtitle, summary_titles, details_title):
-        super().__init__(app.notebook, padding=20)
+        super().__init__(app.notebook, padding=(8, 12))
         self.app = app
         ttk.Label(self, text=name, font=app.title_font).pack(anchor="w")
-        ttk.Label(self, text=subtitle).pack(anchor="w", pady=(4, 16))
+        ttk.Label(self, text=subtitle, foreground=MUTED).pack(anchor="w", pady=(7, 22))
         summaries = ttk.Frame(self)
         summaries.pack(fill="x")
         self.summary_vars = []
         for column, title in enumerate(summary_titles):
             summaries.columnconfigure(column, weight=1, uniform="summary")
-            card = ttk.LabelFrame(summaries, text=title, padding=(14, 8))
+            card = Card(summaries, height=114, padding=18)
             card.grid(
                 row=0,
                 column=column,
@@ -23,9 +24,22 @@ class FeaturePage(ttk.Frame):
             )
             value = tk.StringVar(self, value="0")
             self.summary_vars.append(value)
-            ttk.Label(card, textvariable=value, font=app.value_font).pack(anchor="w")
-        self.body = ttk.LabelFrame(self, text=details_title, padding=12)
-        self.body.pack(fill="both", expand=True, pady=(16, 0))
+            ttk.Label(
+                card.body,
+                text=title,
+                foreground=MUTED,
+                font=getattr(app, "small_font", app.body_font),
+            ).pack(anchor="w")
+            ttk.Label(card.body, textvariable=value, font=app.value_font, foreground=PURPLE).pack(
+                anchor="w", pady=(6, 0)
+            )
+        details = Card(self, padding=22, height=420)
+        details.pack(fill="both", expand=True, pady=(20, 0))
+        ttk.Label(details.body, text=details_title, font=app.heading_font).pack(
+            anchor="w", pady=(0, 18)
+        )
+        self.body = ttk.Frame(details.body)
+        self.body.pack(fill="both", expand=True)
 
     def set_summary(self, *values):
         for variable, value in zip(self.summary_vars, values):
@@ -40,11 +54,20 @@ class FeaturePage(ttk.Frame):
 
 
 def add_buttons(parent, actions):
-    row = ttk.Frame(parent)
-    row.pack(fill="x", pady=(0, 8))
-    for label, command in actions:
-        ttk.Button(row, text=label, command=command).pack(side="left", padx=(0, 4))
-    return row
+    group = ttk.Frame(parent)
+    group.pack(fill="x", pady=(0, 8))
+    per_row = 3 if len(actions) > 4 else 4
+    for index, (label, command) in enumerate(actions):
+        if index % per_row == 0:
+            row = ttk.Frame(group)
+            row.pack(fill="x", pady=(0, 5))
+        style = "TButton"
+        if label in ("Add", "New goal", "New habit", "New activity"):
+            style = "Primary.TButton"
+        elif label == "Delete":
+            style = "Danger.TButton"
+        ttk.Button(row, text=label, command=command, style=style).pack(side="left", padx=(0, 5))
+    return group
 
 
 def clear_tree(tree):
@@ -95,13 +118,16 @@ def choose_id(tree):
 def show_form(app, title, fields, on_submit):
     window = tk.Toplevel(app.root)
     window.title(title)
-    window.transient(app.root)
+    setup_dialog(window, app)
     window.resizable(False, False)
-    frame = ttk.Frame(window, padding=20)
+    frame = ttk.Frame(window, padding=28)
     frame.pack(fill="both", expand=True)
+    ttk.Label(frame, text=title, font=app.heading_font).grid(
+        row=0, column=0, columnspan=2, sticky="w", pady=(0, 22)
+    )
     variables = {}
     first = None
-    for row, (key, label, initial, choices) in enumerate(fields):
+    for row, (key, label, initial, choices) in enumerate(fields, 1):
         ttk.Label(frame, text=label).grid(row=row, column=0, sticky="nw", padx=(0, 18), pady=6)
         variable = tk.StringVar(window, value=str(initial))
         variables[key] = variable
@@ -124,9 +150,9 @@ def show_form(app, title, fields, on_submit):
             window.destroy()
 
     buttons = ttk.Frame(frame)
-    buttons.grid(row=len(fields), column=0, columnspan=2, sticky="e", pady=(16, 0))
+    buttons.grid(row=len(fields) + 1, column=0, columnspan=2, sticky="e", pady=(22, 0))
     ttk.Button(buttons, text="Cancel", command=window.destroy).pack(side="left", padx=6)
-    ttk.Button(buttons, text="Save", command=submit).pack(side="left")
+    ttk.Button(buttons, text="Save", command=submit, style="Primary.TButton").pack(side="left")
     window.bind("<Return>", submit)
     window.bind("<Escape>", lambda event: window.destroy())
     window.grab_set()
@@ -142,24 +168,41 @@ def show_text(app, title, text):
     parent = app.root.grab_current() or app.root
     window = tk.Toplevel(parent)
     window.title(title)
+    setup_dialog(window, app)
     window.transient(parent)
     window.geometry("620x440")
     window.minsize(420, 300)
-    frame = ttk.Frame(window, padding=18)
+    frame = ttk.Frame(window, padding=24)
     frame.pack(fill="both", expand=True)
-    body = ScrolledText(
-        frame,
+    ttk.Label(frame, text=title, font=app.heading_font).pack(anchor="w", pady=(0, 18))
+    content = ttk.Frame(frame)
+    content.pack(fill="both", expand=True)
+    body = tk.Text(
+        content,
         wrap="word",
         font=app.body_font,
-        padx=12,
-        pady=12,
+        bg=SURFACE,
+        fg=TEXT,
+        selectbackground="#EAE0FF",
+        insertbackground=PURPLE,
+        highlightbackground=BORDER,
+        highlightthickness=1,
+        padx=14,
+        pady=14,
         relief="flat",
         width=50,
         height=14,
+        spacing1=3,
+        spacing3=3,
     )
-    body.pack(fill="both", expand=True)
+    scrollbar = ttk.Scrollbar(content, orient="vertical", command=body.yview)
+    scrollbar.pack(side="right", fill="y")
+    body.configure(yscrollcommand=scrollbar.set)
+    body.pack(side="left", fill="both", expand=True)
     body.insert("1.0", text)
     body.configure(state="disabled")
-    ttk.Button(frame, text="Close", command=window.destroy).pack(anchor="e", pady=(12, 0))
+    ttk.Button(frame, text="Close", command=window.destroy, style="Primary.TButton").pack(
+        anchor="e", pady=(18, 0)
+    )
     window.bind("<Escape>", lambda event: window.destroy())
     return window
