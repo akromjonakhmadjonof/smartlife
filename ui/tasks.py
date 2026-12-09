@@ -247,7 +247,7 @@ class TasksPage(FeaturePage):
 
         def remove_dependency():
             if self.app.perform(
-                lambda: self.app.tasks.removxe_dependency(task.id, int(choose_id(tree))),
+                lambda: self.app.tasks.remove_dependency(task.id, int(choose_id(tree))),
                 "Dependency removed.",
             ):
                 refresh_dependencies()

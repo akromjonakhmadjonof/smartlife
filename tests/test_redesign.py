@@ -112,6 +112,15 @@ class RedesignTests(unittest.TestCase):
         self.assertEqual(restored.tabs["Settings"].subtitle.get(), "")
         self.assertEqual(self.errors, [])
 
+    def test_global_search_matches_unicode_in_every_feature(self):
+        task = self.app.tasks.add_task("Straße review")
+        goal = self.app.goals.add_goal("Straße project")
+        habit = self.app.habits.add_habit("Straße walk")
+        expected = {("Tasks", task.id), ("Goals", goal.id), ("Habits", habit.id)}
+        for query in ("Straße", "STRASSE"):
+            matches = {(area, item_id) for area, item_id, _ in self.app.search_results(query)}
+            self.assertEqual(matches, expected)
+
     def test_profile_draft_is_preserved_and_invalid_name_is_rejected(self):
         settings = self.app.tabs["Settings"]
         original = dict(self.app.profile)

@@ -13,19 +13,19 @@ class SettingsPage(tk.Frame):
         self.data_path = tk.StringVar(self, value=str(app.storage.path))
         self.load_profile()
 
-        heading = ttk.Frame(self, padding=(18, 16, 18, 20))
+        heading = ttk.Frame(self, padding=(18, 12, 18, 16))
         heading.pack(fill="x")
         ttk.Label(heading, text="Settings", font=app.title_font).pack(anchor="w")
         ttk.Label(heading, text="Make SmartLife feel like yours.", style="Muted.TLabel").pack(
             anchor="w", pady=(8, 0)
         )
 
-        profile = Card(self, padding=24, height=290)
-        profile.pack(fill="x", padx=8, pady=(0, 16))
+        profile = Card(self, padding=20, height=264)
+        profile.pack(fill="x", padx=8, pady=(0, 12))
         ttk.Label(profile.body, text="Profile details", font=app.heading_font).pack(anchor="w")
         ttk.Label(
             profile.body, text="Shown on your dashboard profile card.", style="Muted.TLabel"
-        ).pack(anchor="w", pady=(6, 18))
+        ).pack(anchor="w", pady=(6, 12))
         fields = ttk.Frame(profile.body)
         fields.pack(fill="x")
         fields.columnconfigure(1, weight=1)
@@ -33,7 +33,7 @@ class SettingsPage(tk.Frame):
             ttk.Label(fields, text=label).grid(row=row, column=0, sticky="w", padx=(0, 20), pady=6)
             ttk.Entry(fields, textvariable=variable).grid(row=row, column=1, sticky="ew", pady=6)
         actions = ttk.Frame(profile.body)
-        actions.pack(fill="x", pady=(18, 0))
+        actions.pack(fill="x", pady=(12, 0))
         ttk.Button(
             actions, text="Save profile", command=self.save_profile, style="Primary.TButton"
         ).pack(side="left")
@@ -41,7 +41,7 @@ class SettingsPage(tk.Frame):
             side="left", padx=8
         )
 
-        storage = Card(self, padding=24, height=244)
+        storage = Card(self, padding=20, height=238)
         storage.pack(fill="x", padx=8, pady=(0, 16))
         ttk.Label(storage.body, text="Your data", font=app.heading_font).pack(anchor="w")
         note = ttk.Label(
@@ -51,7 +51,7 @@ class SettingsPage(tk.Frame):
             wraplength=560,
             justify="left",
         )
-        note.pack(anchor="w", fill="x", pady=(9, 15))
+        note.pack(anchor="w", fill="x", pady=(8, 12))
         ttk.Label(storage.body, text="Saved file", font=app.small_font).pack(anchor="w")
         path = ttk.Label(
             storage.body,
@@ -61,7 +61,7 @@ class SettingsPage(tk.Frame):
             wraplength=560,
             justify="left",
         )
-        path.pack(anchor="w", fill="x", pady=(5, 16))
+        path.pack(anchor="w", fill="x", pady=(5, 12))
         actions = ttk.Frame(storage.body)
         actions.pack(fill="x")
         ttk.Button(actions, text="Save data now", command=app.save, style="Primary.TButton").pack(

@@ -32,19 +32,17 @@ class SchedulePage(FeaturePage):
         dates = ttk.Frame(self.body)
         dates.pack(fill="x", pady=(0, 8))
         ttk.Label(dates, text="Date").pack(side="left", padx=(0, 6))
-        entry = ttk.Entry(dates, textvariable=self.day_text, width=12)
+        entry = ttk.Entry(dates, textvariable=self.day_text, width=10)
         entry.pack(side="left", padx=(0, 4))
         entry.bind("<Return>", self.apply_date)
         ttk.Button(dates, text="Go", command=self.apply_date).pack(side="left", padx=(0, 4))
-        navigation = ttk.Frame(self.body)
-        navigation.pack(fill="x", pady=(0, 12))
         for label, callback in (
-            ("Previous", lambda: self.select_day(self.day - timedelta(days=1))),
-            ("Next", lambda: self.select_day(self.day + timedelta(days=1))),
+            ("‹", lambda: self.select_day(self.day - timedelta(days=1))),
+            ("›", lambda: self.select_day(self.day + timedelta(days=1))),
             ("Today", lambda: self.select_day(date.today())),
             ("Calendar", self.open_calendar),
         ):
-            ttk.Button(navigation, text=label, command=callback).pack(side="left", padx=(0, 4))
+            ttk.Button(dates, text=label, command=callback).pack(side="left", padx=(0, 4))
         add_buttons(
             self.body,
             (

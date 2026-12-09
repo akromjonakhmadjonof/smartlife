@@ -240,6 +240,7 @@ def configure_style(app):
     style.configure("Muted.TLabel", foreground=MUTED)
     style.configure(
         "TButton",
+        width=0,
         padding=(12, 8),
         background=SURFACE,
         foreground=TEXT,
@@ -362,10 +363,13 @@ def setup_dialog(window, app):
 def light_window(window):
     window.configure(bg=BG)
     if window.tk.call("tk", "windowingsystem") == "aqua":
+
         def apply_appearance(event):
             if event.widget is window:
                 try:
-                    window.tk.call("tk::unsupported::MacWindowStyle", "appearance", window._w, "aqua")
+                    window.tk.call(
+                        "tk::unsupported::MacWindowStyle", "appearance", window._w, "aqua"
+                    )
                 except tk.TclError:
                     pass
 

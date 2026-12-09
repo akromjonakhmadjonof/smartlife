@@ -53,8 +53,15 @@ class SmartLifeApp:
         if self.load_warning:
             self.status.set(self.load_warning)
             self.warning_job = root.after_idle(self.show_load_warning)
-            root.bind("<Destroy>", lambda event: root.after_cancel(self.warning_job)
-                      if event.widget is root and self.warning_job else None, add="+")
+            root.bind(
+                "<Destroy>",
+                lambda event: (
+                    root.after_cancel(self.warning_job)
+                    if event.widget is root and self.warning_job
+                    else None
+                ),
+                add="+",
+            )
 
     def show_load_warning(self):
         self.warning_job = None
@@ -116,7 +123,11 @@ class SmartLifeApp:
         query = query.strip().casefold()
         if not query:
             return []
-        results = [("Tasks", task.id, task.title) for task in self.tasks.search(query)]
+        results = [
+            ("Tasks", task.id, task.title)
+            for task in self.tasks.all_tasks()
+            if query in f"{task.title} {task.description}".casefold()
+        ]
         results += [
             ("Goals", goal.id, goal.title)
             for goal, _ in self.goals.traverse()
@@ -144,6 +155,9 @@ class SmartLifeApp:
         tree = make_tree(frame, (("name", "Name", 390), ("area", "Area", 120)))
         for index, (area, item_id, title) in enumerate(results):
             tree.insert("", "end", iid=str(index), values=(title, area))
+        if results:
+            tree.selection_set("0")
+        tree.focus_set()
 
         def open_result(event=None):
             if not tree.selection():
@@ -157,9 +171,13 @@ class SmartLifeApp:
                 self.tabs[area].tree.selection_set(item_id)
                 self.tabs[area].tree.see(item_id)
 
-        ttk.Button(frame, text="Open selected", style="Primary.TButton", command=open_result).pack(
-            anchor="e", pady=(14, 0)
-        )
+        ttk.Button(
+            frame,
+            text="Open selected",
+            style="Primary.TButton",
+            command=open_result,
+            state="normal" if results else "disabled",
+        ).pack(anchor="e", pady=(14, 0))
         tree.bind("<Double-1>", open_result)
         window.bind("<Return>", open_result)
         window.bind("<Escape>", lambda event: window.destroy())

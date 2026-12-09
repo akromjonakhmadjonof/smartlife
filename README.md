@@ -12,14 +12,18 @@ From the project folder:
 
 Or run `main.py` in PyCharm with the project's Python interpreter. On another computer, use Python 3.10 or later with Tkinter installed. No pip packages are required.
 
-The interface uses native macOS Aqua controls when available, Montserrat when installed, and system fonts/colors as the fallback. It keeps the simple top bar, four tabs, and summary groups, with no theme selector, charts, or sample data.
+The interface follows the supplied lavender dashboard design: a left sidebar, rounded white cards, purple accents, a central workspace, and a profile/task sidebar. It uses Inter when available, then Helvetica Neue or Arial. The default window is 1440×900, with a minimum size of 1260×820. No sample data is added to your saved file.
 
 ## Features
 
+- **Dashboard:** a clickable month calendar, task checkboxes, live progress and totals, ongoing tasks, and recent changes.
+- **Search:** search tasks, goals, and habits together from the top bar. Press Enter to see results; Command-F or Control-F focuses search.
 - **Tasks:** add, edit, delete, complete/reopen, search, priority and deadline views, suggested work order, prerequisites, and goal links.
 - **Goals:** goals and nested subgoals, rename, complete/reopen a subtree, progress, and linked-task progress/details.
 - **Schedule:** add/edit/delete activities, browse dates and a month calendar, see task deadlines and overlapping activities, and preview/accept an automatic task plan. Existing task blocks are kept; repeated planning does not duplicate them.
 - **Habits:** add, rename, delete, historical check-ins and undo, current/best streaks, weekly completion, and history.
+- **Analytics:** current task/goal completion and actual habit check-ins over the last seven days.
+- **Settings:** edit your profile name/subtitle, view the saved-file location, save, and refresh.
 
 Each successful change saves automatically. The **Save** button retries saving if needed; closing saves any remaining changes. A failed save leaves the window open and retains changes in memory. **Refresh** redraws the current in-memory data without discarding unsaved changes.
 
@@ -47,7 +51,9 @@ smart-life/
 └── data/                   # Local saved data; ignored by Git
 ```
 
-`ui/app.py` opens the window, creates the four managers, and loads/saves data. Each feature file handles its own screen and calls the corresponding manager directly. `ui/common.py` contains the small pieces used by several screens: buttons, tables, selection, forms, and text dialogs.
+`ui/app.py` opens the window, creates the four managers, and loads/saves data. Each feature file handles its own screen and calls the corresponding manager directly. `ui/theme.py` supplies colors, fonts, rounded cards, and icons; `ui/shell.py` handles navigation, search, and the profile sidebar. `ui/common.py` contains buttons, tables, selection, forms, and text dialogs.
+
+Profile settings and the last 50 UI changes are stored in a separate `ui` section of the same JSON file. Existing saved files without that section still load normally. Dashboard statistics come from the managers; recent updates record changes made through the interface.
 
 Task form validation lives in `ui/tasks.py`; calendar display and planning conversions live in `ui/calendar.py` and `ui/planner.py`. Existing saved data remains in the project's `data/smartlife.json`.
 

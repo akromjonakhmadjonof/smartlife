@@ -125,6 +125,7 @@ class DashboardPage(tk.Frame):
             self.month.year, self.month.month
         )
         row_height = (height - 102) / len(weeks)
+        selection_size = min(32, row_height - 2)
         for row, week in enumerate(weeks):
             for col, number in enumerate(week):
                 if not number:
@@ -136,10 +137,10 @@ class DashboardPage(tk.Frame):
                 selected = day == self.selected_day
                 rounded_rect(
                     self.canvas,
-                    cx - 17,
-                    cy - 16,
-                    cx + 17,
-                    cy + 16,
+                    cx - selection_size / 2,
+                    cy - selection_size / 2,
+                    cx + selection_size / 2,
+                    cy + selection_size / 2,
                     8,
                     fill=PURPLE if selected else SURFACE,
                     outline="",
@@ -182,6 +183,8 @@ class DashboardPage(tk.Frame):
             self.action("create_task", self.app.tabs["Tasks"].add_task)
             return
         row_height = (height - 64) / 5
+        check_size = min(24, row_height - 5)
+        badge_height = min(30, row_height - 4)
         text_size = 16 if width >= 320 else 14
         for index, task in enumerate(tasks[:5]):
             cy = y + 62 + row_height * (index + 0.5)
@@ -189,9 +192,9 @@ class DashboardPage(tk.Frame):
             rounded_rect(
                 self.canvas,
                 x + 23,
-                cy - 12,
-                x + 47,
-                cy + 12,
+                cy - check_size / 2,
+                x + 23 + check_size,
+                cy + check_size / 2,
                 6,
                 fill=PURPLE if task.is_done else SURFACE,
                 outline=PURPLE if task.is_done else "#D1CCE5",
@@ -212,9 +215,9 @@ class DashboardPage(tk.Frame):
             rounded_rect(
                 self.canvas,
                 badge_x,
-                cy - 15,
+                cy - badge_height / 2,
                 badge_x + badge_width,
-                cy + 15,
+                cy + badge_height / 2,
                 8,
                 fill=color,
                 outline="",
@@ -330,7 +333,7 @@ class DashboardPage(tk.Frame):
             self.text(
                 x + 82,
                 cy,
-                self.shortened(update.get("title", "Update"), width * 0.25, 14, True),
+                self.shortened(update.get("title", "Update"), width * 0.38 - 94, 14, True),
                 14,
                 True,
                 anchor="w",
@@ -338,7 +341,7 @@ class DashboardPage(tk.Frame):
             self.text(
                 x + width * 0.38,
                 cy,
-                self.shortened(detail, width * 0.30, 13),
+                self.shortened(detail, width * 0.32 - 12, 13),
                 13,
                 fill=MUTED,
                 anchor="w",
@@ -355,9 +358,10 @@ class DashboardPage(tk.Frame):
         canvas.configure(cursor="")
         width = max(580, canvas.winfo_width())
         height = max(630, canvas.winfo_height())
-        scale = min(1.0, max(0.72, (height - 100) / 800))
         gap = 20
         header = 106 if height >= 820 else 94
+        # Reserve room for both update rows before sizing the larger cards.
+        scale = min(1.0, (height - header - gap - 24 - 145) / 570)
         side = 10
         inner = width - 2 * side
         top_height = 305 * scale
@@ -414,5 +418,5 @@ class DashboardPage(tk.Frame):
             due,
             len(tasks),
         )
-        updates_y = second_y + bottom_height + 30
+        updates_y = second_y + bottom_height + 24
         self.draw_updates(side, updates_y, inner, height - updates_y - 10)

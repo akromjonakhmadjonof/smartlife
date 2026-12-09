@@ -9,13 +9,13 @@ class FeaturePage(ttk.Frame):
         super().__init__(app.notebook, padding=(8, 12))
         self.app = app
         ttk.Label(self, text=name, font=app.title_font).pack(anchor="w")
-        ttk.Label(self, text=subtitle, foreground=MUTED).pack(anchor="w", pady=(7, 22))
+        ttk.Label(self, text=subtitle, foreground=MUTED).pack(anchor="w", pady=(5, 14))
         summaries = ttk.Frame(self)
         summaries.pack(fill="x")
         self.summary_vars = []
         for column, title in enumerate(summary_titles):
             summaries.columnconfigure(column, weight=1, uniform="summary")
-            card = Card(summaries, height=114, padding=18)
+            card = Card(summaries, height=94, padding=14)
             card.grid(
                 row=0,
                 column=column,
@@ -31,12 +31,12 @@ class FeaturePage(ttk.Frame):
                 font=getattr(app, "small_font", app.body_font),
             ).pack(anchor="w")
             ttk.Label(card.body, textvariable=value, font=app.value_font, foreground=PURPLE).pack(
-                anchor="w", pady=(6, 0)
+                anchor="w", pady=(3, 0)
             )
-        details = Card(self, padding=22, height=420)
-        details.pack(fill="both", expand=True, pady=(20, 0))
+        details = Card(self, padding=18, height=420)
+        details.pack(fill="both", expand=True, pady=(14, 0))
         ttk.Label(details.body, text=details_title, font=app.heading_font).pack(
-            anchor="w", pady=(0, 18)
+            anchor="w", pady=(0, 12)
         )
         self.body = ttk.Frame(details.body)
         self.body.pack(fill="both", expand=True)
