@@ -2,8 +2,8 @@ import json
 import unittest
 from datetime import date, datetime
 
-from core.schedule.schedule_item import ScheduleItem
-from core.schedule.scheduler import Scheduler
+from schedule_item import ScheduleItem
+from scheduler import Scheduler
 
 DAY = "2026-12-01"
 
@@ -16,16 +16,13 @@ class TestScheduler(unittest.TestCase):
     def setUp(self):
         self.s = Scheduler()
 
-    # ---------- adding and ordering ----------
     def test_items_sorted_by_start_time(self):
         self.s.add_item("Study session", DAY, "13:00", "14:00")
         self.s.add_item("Lecture", DAY, "09:00", "10:15")
         self.s.add_item("Group meeting", DAY, "18:00", "19:30")
         self.s.add_item("Breakfast", DAY, "07:30", "08:00")
-        self.assertEqual(
-            names(self.s.day_schedule(DAY)),
-            ["Breakfast", "Lecture", "Study session", "Group meeting"],
-        )
+        self.assertEqual(names(self.s.day_schedule(DAY)),
+                         ["Breakfast", "Lecture", "Study session", "Group meeting"])
 
     def test_same_start_keeps_adding_order(self):
         self.s.add_item("First", DAY, "09:00", "10:00")
@@ -34,10 +31,8 @@ class TestScheduler(unittest.TestCase):
 
     def test_add_item_returns_item_with_fields(self):
         item = self.s.add_item("  Gym ", DAY, "9:05", "9:30", task_id="t1")
-        self.assertEqual(
-            (item.activity, item.day, item.start, item.end, item.task_id),
-            ("Gym", DAY, "09:05", "09:30", "t1"),
-        )
+        self.assertEqual((item.activity, item.day, item.start, item.end, item.task_id),
+                         ("Gym", DAY, "09:05", "09:30", "t1"))
         self.assertTrue(item.id)
 
     def test_add_item_without_task_id(self):
@@ -59,7 +54,6 @@ class TestScheduler(unittest.TestCase):
         self.assertEqual(self.s.day_schedule(DAY), [])
         self.assertEqual(self.s.find_conflicts(DAY), [])
 
-    # ---------- conflicts ----------
     def test_simple_overlap(self):
         self.s.add_item("CMPSC 462 lecture", DAY, "09:00", "10:15")
         self.s.add_item("Gym", DAY, "10:00", "11:00")
@@ -72,7 +66,6 @@ class TestScheduler(unittest.TestCase):
         self.s.add_item("Meeting", DAY, "09:30", "10:00")
         self.s.add_item("Assignment", DAY, "11:00", "11:30")
         pairs = [(a.activity, b.activity) for a, b in self.s.find_conflicts(DAY)]
-        # Study overlaps both; Meeting and Assignment do not overlap each other.
         self.assertEqual(sorted(pairs), [("Study", "Assignment"), ("Study", "Meeting")])
 
     def test_touching_activities_do_not_conflict(self):
@@ -96,25 +89,15 @@ class TestScheduler(unittest.TestCase):
         self.s.add_item("B", DAY, "09:30", "10:30")
         self.assertEqual(len(self.s.day_schedule(DAY)), 2)
 
-    # ---------- validation ----------
     def test_invalid_input_is_rejected_and_nothing_added(self):
         bad_calls = [
-            ("", DAY, "09:00", "10:00"),
-            ("   ", DAY, "09:00", "10:00"),
-            (None, DAY, "09:00", "10:00"),
-            ("X", "2026-13-45", "09:00", "10:00"),
-            ("X", "12/01/2026", "09:00", "10:00"),
-            ("X", "20261201", "09:00", "10:00"),
-            ("X", "", "09:00", "10:00"),
-            ("X", None, "09:00", "10:00"),
-            ("X", DAY, "9am", "10:00"),
-            ("X", DAY, "24:00", "25:00"),
-            ("X", DAY, "12:60", "13:00"),
-            ("X", DAY, None, "10:00"),
-            ("X", DAY, 900, "10:00"),
-            ("X", DAY, "09:00", "later"),
-            ("X", DAY, "10:00", "09:00"),  # end before start
-            ("X", DAY, "10:00", "10:00"),  # same start and end
+            ("", DAY, "09:00", "10:00"), ("   ", DAY, "09:00", "10:00"), (None, DAY, "09:00", "10:00"),
+            ("X", "2026-13-45", "09:00", "10:00"), ("X", "12/01/2026", "09:00", "10:00"),
+            ("X", "20261201", "09:00", "10:00"), ("X", "", "09:00", "10:00"), ("X", None, "09:00", "10:00"),
+            ("X", DAY, "9am", "10:00"), ("X", DAY, "24:00", "25:00"), ("X", DAY, "12:60", "13:00"),
+            ("X", DAY, None, "10:00"), ("X", DAY, 900, "10:00"), ("X", DAY, "09:00", "later"),
+            ("X", DAY, "10:00", "09:00"),     
+            ("X", DAY, "10:00", "10:00"),     
         ]
         for args in bad_calls:
             with self.assertRaises(ValueError, msg=str(args)):
@@ -126,7 +109,6 @@ class TestScheduler(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.s.add_item("Not a leap year", "2027-02-29", "09:00", "10:00")
 
-    # ---------- removing ----------
     def test_remove(self):
         item = self.s.add_item("Gym", DAY, "10:00", "11:00")
         self.s.remove_item(item.id)
@@ -137,7 +119,6 @@ class TestScheduler(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.s.remove_item("missing")
 
-    # ---------- editing ----------
     def test_edit_time_keeps_order(self):
         early = self.s.add_item("Early", DAY, "08:00", "09:00")
         self.s.add_item("Late", DAY, "15:00", "16:00")
@@ -166,31 +147,23 @@ class TestScheduler(unittest.TestCase):
 
     def test_bad_edit_changes_nothing(self):
         item = self.s.add_item("Gym", DAY, "10:00", "11:00")
-        for kwargs in (
-            {"activity": " "},
-            {"day": "bad"},
-            {"start": "xx"},
-            {"end": "09:00"},
-            {"start": "11:00"},
-        ):
+        for kwargs in ({"activity": " "}, {"day": "bad"}, {"start": "xx"},
+                       {"end": "09:00"}, {"start": "11:00"}):
             with self.assertRaises(ValueError, msg=str(kwargs)):
                 self.s.edit_item(item.id, **kwargs)
-        self.assertEqual(
-            (item.activity, item.day, item.start, item.end), ("Gym", DAY, "10:00", "11:00")
-        )
+        self.assertEqual((item.activity, item.day, item.start, item.end),
+                         ("Gym", DAY, "10:00", "11:00"))
         self.assertEqual(names(self.s.day_schedule(DAY)), ["Gym"])
 
     def test_edit_missing(self):
         with self.assertRaises(ValueError):
             self.s.edit_item("missing", activity="X")
 
-    # ---------- Planner integration (task_id) ----------
     def test_add_existing_item_from_planner(self):
-        # Sarah's Planner builds ScheduleItem objects itself (with task_id) and returns them.
         planned = ScheduleItem("Write report", DAY, "9:00", "10:30", task_id="task42")
         returned = self.s.add_existing_item(planned)
         self.assertIs(returned, planned)
-        self.assertEqual(planned.start, "09:00")  # cleaned in place
+        self.assertEqual(planned.start, "09:00")             
         self.assertEqual(self.s.day_schedule(DAY)[0].task_id, "task42")
 
     def test_planner_items_are_inserted_in_order(self):
@@ -214,7 +187,6 @@ class TestScheduler(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.s.add_existing_item(ScheduleItem("X", DAY, "09:00", "10:00", task_id=5))
 
-    # ---------- saving and loading ----------
     def make_busy_day(self):
         self.s.add_item("Lecture", DAY, "09:00", "10:15", task_id="t1")
         self.s.add_item("Gym", DAY, "10:00", "11:00")
@@ -229,26 +201,9 @@ class TestScheduler(unittest.TestCase):
         self.assertEqual(len(loaded.find_conflicts(DAY)), 1)
 
     def test_from_dict_sorts_unsorted_data(self):
-        data = {
-            DAY: [
-                {
-                    "id": "b",
-                    "activity": "Late",
-                    "day": DAY,
-                    "start": "15:00",
-                    "end": "16:00",
-                    "task_id": None,
-                },
-                {
-                    "id": "a",
-                    "activity": "Early",
-                    "day": DAY,
-                    "start": "08:00",
-                    "end": "09:00",
-                    "task_id": None,
-                },
-            ]
-        }
+        data = {DAY: [
+            {"id": "b", "activity": "Late", "day": DAY, "start": "15:00", "end": "16:00", "task_id": None},
+            {"id": "a", "activity": "Early", "day": DAY, "start": "08:00", "end": "09:00", "task_id": None}]}
         self.assertEqual(names(Scheduler.from_dict(data).day_schedule(DAY)), ["Early", "Late"])
 
     def test_from_dict_none_and_empty(self):
@@ -256,26 +211,16 @@ class TestScheduler(unittest.TestCase):
         self.assertEqual(Scheduler.from_dict({}).items, {})
 
     def test_from_dict_rejects_damaged_data(self):
-        good = {
-            "id": "a",
-            "activity": "X",
-            "day": DAY,
-            "start": "09:00",
-            "end": "10:00",
-            "task_id": None,
-        }
+        good = {"id": "a", "activity": "X", "day": DAY, "start": "09:00", "end": "10:00", "task_id": None}
         dup = dict(good, activity="Y", start="11:00", end="12:00")
         damaged = [
-            "text",
-            [1],
-            {DAY: "no"},
-            {DAY: [5]},
-            {DAY: [{"activity": "X", "day": DAY, "start": "09:00"}]},  # missing 'end'
-            {DAY: [dict(good, start="25:00")]},  # bad time
-            {DAY: [dict(good, end="08:00")]},  # end before start
-            {DAY: [dict(good, day="bad")]},  # bad date
-            {"2026-12-02": [good]},  # wrong day key
-            {DAY: [good, dup]},  # duplicate id
+            "text", [1], {DAY: "no"}, {DAY: [5]},
+            {DAY: [{"activity": "X", "day": DAY, "start": "09:00"}]},        
+            {DAY: [dict(good, start="25:00")]},                              
+            {DAY: [dict(good, end="08:00")]},                                
+            {DAY: [dict(good, day="bad")]},                                  
+            {"2026-12-02": [good]},                                          
+            {DAY: [good, dup]},                                              
         ]
         for bad in damaged:
             with self.assertRaises(ValueError, msg=str(bad)):
