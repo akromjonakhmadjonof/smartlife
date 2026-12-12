@@ -1,5 +1,3 @@
-"""Tests for models.py, dependencies.py and task_manager.py."""
-
 import unittest
 from datetime import date, time
 
