@@ -6,14 +6,7 @@ from goal_tree import GoalTree
 
 class TestGoalTree(unittest.TestCase):
     def setUp(self):
-        # The example from the project description:
-        # Finish Fall Semester
-        #   Pass CMPSC 462
-        #     Complete SmartLife
-        #     Study for the final
-        #   Complete other courses
-        #     Submit assignments
-        #     Prepare for exams
+       
         self.tree = GoalTree()
         self.fall = self.tree.add_goal("Finish Fall Semester")
         self.cs = self.tree.add_goal("Pass CMPSC 462", self.fall.id)
@@ -23,7 +16,6 @@ class TestGoalTree(unittest.TestCase):
         self.assignments = self.tree.add_goal("Submit assignments", self.others.id)
         self.exams = self.tree.add_goal("Prepare for exams", self.others.id)
 
-    # ---------- creating and finding ----------
     def test_add_and_find(self):
         self.assertIs(self.tree.find(self.project.id), self.project)
         self.assertEqual(len(self.tree.roots), 1)
@@ -55,9 +47,8 @@ class TestGoalTree(unittest.TestCase):
     def test_missing_parent_rejected(self):
         with self.assertRaises(ValueError):
             self.tree.add_goal("Orphan", "missing-id")
-        self.assertEqual(len(self.tree.traverse()), 7)  # nothing was added
+        self.assertEqual(len(self.tree.traverse()), 7)  
 
-    # ---------- editing ----------
     def test_edit_goal(self):
         self.tree.edit_goal(self.project.id, "Finish SmartLife")
         self.assertEqual(self.tree.find(self.project.id).title, "Finish SmartLife")
@@ -69,7 +60,6 @@ class TestGoalTree(unittest.TestCase):
             self.tree.edit_goal(self.project.id, "  ")
         self.assertEqual(self.project.title, "Complete SmartLife")
 
-    # ---------- removing ----------
     def test_remove_goal_removes_subtree(self):
         self.tree.remove_goal(self.cs.id)
         self.assertIsNone(self.tree.find(self.cs.id))
@@ -89,16 +79,15 @@ class TestGoalTree(unittest.TestCase):
     def test_remove_unfinished_child_can_complete_parent(self):
         self.tree.complete_goal(self.project.id)
         self.assertFalse(self.cs.completed)
-        self.tree.remove_goal(self.final.id)      # the only unfinished child is gone
+        self.tree.remove_goal(self.final.id)      
         self.assertTrue(self.cs.completed)
 
     def test_remove_last_child_keeps_parent_flag(self):
         self.tree.remove_goal(self.project.id)
-        self.tree.remove_goal(self.final.id)      # CS has no children left: it is a leaf again
+        self.tree.remove_goal(self.final.id)      
         self.assertEqual(self.cs.children, [])
         self.assertEqual(self.tree.progress(self.cs.id), 0.0)
 
-    # ---------- completing ----------
     def test_complete_parent_completes_all_children(self):
         self.tree.complete_goal(self.cs.id)
         self.assertTrue(self.project.completed and self.final.completed)
@@ -108,7 +97,7 @@ class TestGoalTree(unittest.TestCase):
         self.tree.complete_goal(self.project.id)
         self.tree.complete_goal(self.final.id)
         self.assertTrue(self.cs.completed)
-        self.assertFalse(self.fall.completed)     # "Complete other courses" is still open
+        self.assertFalse(self.fall.completed)     
         self.tree.complete_goal(self.others.id)
         self.assertTrue(self.fall.completed)
 
@@ -117,7 +106,7 @@ class TestGoalTree(unittest.TestCase):
         self.assertEqual(self.tree.progress(self.fall.id), 100.0)
         self.tree.uncomplete_goal(self.final.id)
         self.assertFalse(self.final.completed)
-        self.assertFalse(self.cs.completed)       # a parent cannot stay completed
+        self.assertFalse(self.cs.completed)       
         self.assertFalse(self.fall.completed)
         self.assertTrue(self.project.completed)
         self.assertEqual(self.tree.progress(self.cs.id), 50.0)
@@ -140,31 +129,28 @@ class TestGoalTree(unittest.TestCase):
         self.assertFalse(self.cs.completed)
         self.assertEqual(self.tree.progress(self.cs.id), 200.0 / 3)
 
-    # ---------- progress ----------
     def test_progress_leaf(self):
         self.assertEqual(self.tree.progress(self.project.id), 0.0)
         self.tree.complete_goal(self.project.id)
         self.assertEqual(self.tree.progress(self.project.id), 100.0)
 
     def test_progress_nested_average(self):
-        self.tree.complete_goal(self.project.id)          # CS = (100 + 0) / 2 = 50
+        self.tree.complete_goal(self.project.id)          
         self.assertEqual(self.tree.progress(self.cs.id), 50.0)
         self.assertEqual(self.tree.progress(self.others.id), 0.0)
-        self.assertEqual(self.tree.progress(self.fall.id), 25.0)   # (50 + 0) / 2
-        self.tree.complete_goal(self.assignments.id)      # Others = (100 + 0) / 2 = 50
-        self.assertEqual(self.tree.progress(self.fall.id), 50.0)   # (50 + 50) / 2
+        self.assertEqual(self.tree.progress(self.fall.id), 25.0)   
+        self.tree.complete_goal(self.assignments.id)      
+        self.assertEqual(self.tree.progress(self.fall.id), 50.0)   
 
     def test_progress_three_levels(self):
         deep = self.tree.add_goal("Write the report", self.project.id)
         self.tree.add_goal("Draw diagrams", self.project.id)
         self.tree.complete_goal(deep.id)
-        # project = (100 + 0) / 2 = 50 ; CS = (50 + 0) / 2 = 25 ; Fall = (25 + 0) / 2 = 12.5
         self.assertEqual(self.tree.progress(self.project.id), 50.0)
         self.assertEqual(self.tree.progress(self.cs.id), 25.0)
         self.assertEqual(self.tree.progress(self.fall.id), 12.5)
 
     def test_progress_averages_children_not_leaves(self):
-        # Documents our chosen rule: every child counts equally, however big its subtree is.
         tree = GoalTree()
         top = tree.add_goal("Top")
         small = tree.add_goal("Small leaf", top.id)
@@ -172,13 +158,12 @@ class TestGoalTree(unittest.TestCase):
         for name in ("a", "b", "c"):
             tree.add_goal(name, big.id)
         tree.complete_goal(small.id)
-        self.assertEqual(tree.progress(top.id), 50.0)   # 1 of 4 leaves done, but average = 50
+        self.assertEqual(tree.progress(top.id), 50.0)   
 
     def test_progress_missing_goal(self):
         with self.assertRaises(ValueError):
             self.tree.progress("missing")
 
-    # ---------- traversal ----------
     def test_traverse_order_and_depth(self):
         got = [(g.title, depth) for g, depth in self.tree.traverse()]
         self.assertEqual(got, [
@@ -194,7 +179,6 @@ class TestGoalTree(unittest.TestCase):
         with self.assertRaises(ValueError):
             empty.remove_goal("x")
 
-    # ---------- saving and loading ----------
     def test_json_round_trip_keeps_hierarchy_ids_and_flags(self):
         self.tree.complete_goal(self.project.id)
         self.tree.complete_goal(self.others.id)
