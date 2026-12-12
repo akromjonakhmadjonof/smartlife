@@ -1,18 +1,3 @@
-"""Storage: save and load all SmartLife data as one JSON file.
-
-SAFE SAVING:
-  - save() writes to "<file>.tmp" first, then os.replace() renames it over
-    the real file. A rename is atomic on the same disk, so if the app
-    crashes mid-save the old file is still complete.
-  - load() never crashes on a bad file: if smartlife_data.json is not
-    valid JSON, it is renamed to "<file>.bak" (so nothing is lost) and
-    empty data is returned.
-
-The file holds one dict:
-    {"version": 1, "tasks": {...TaskManager.to_dict()...},
-     "goals": [...], "schedule": [...], "habits": [...]}
-"""
-
 from __future__ import annotations
 
 import json
@@ -45,8 +30,8 @@ class Storage:
         with open(tmp_path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
             f.flush()
-            os.fsync(f.fileno())  # make sure bytes reach the disk
-        os.replace(tmp_path, self.path)  # atomic swap
+            os.fsync(f.fileno())  
+        os.replace(tmp_path, self.path)  
 
     def load(self) -> dict:
         if not os.path.exists(self.path):
@@ -59,16 +44,14 @@ class Storage:
         except (json.JSONDecodeError, ValueError, UnicodeDecodeError):
             os.replace(self.path, self.path + ".bak")
             return empty_data()
-        # Fill in any section missing from an older file.
         merged = empty_data()
         merged.update(data)
         return merged
 
 
-# Whole-app load/save (feature 3: load on startup, save on close)
+# Whole-app load/save 
 @dataclass
 class AppData:
-    """Everything the app keeps between runs, as real objects."""
 
     tasks: TaskManager = field(default_factory=TaskManager)
     goals: list[Goal] = field(default_factory=list)
@@ -77,7 +60,6 @@ class AppData:
 
 
 def load_app(storage: Storage) -> AppData:
-    """Read the JSON file and rebuild the objects. Call once at startup."""
     data = storage.load()
     try:
         return AppData(
@@ -87,8 +69,7 @@ def load_app(storage: Storage) -> AppData:
             habits=[Habit.from_dict(h) for h in data["habits"]],
         )
     except (KeyError, TypeError, ValueError, AttributeError):
-        # Valid JSON but wrong contents (e.g. a task with no title).
-        # Same rule as a corrupted file: keep a .bak copy, start empty.
+       
         if os.path.exists(storage.path):
             os.replace(storage.path, storage.path + ".bak")
         return AppData()
