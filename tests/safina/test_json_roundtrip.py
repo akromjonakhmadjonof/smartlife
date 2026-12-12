@@ -1,12 +1,3 @@
-"""
-Checks that my three modules save into and load from ONE JSON file shaped like the
-Storage sketch in Sarah's data structure diagram:
-
-    { "tasks": [...], "dependencies": {...}, "goals": [...], "schedule": {...}, "habits": [...] }
-
-This test uses its own tiny save/load helpers. It does NOT test Sarah's real Storage class
-(not available to me); see the checklist in the documentation.
-"""
 
 import json
 import os
@@ -15,11 +6,11 @@ import unittest
 from datetime import date
 from unittest.mock import patch
 
-from core.goals.goal_tree import GoalTree
-from core.habits.habit_tracker import HabitTracker
-from core.schedule.scheduler import Scheduler
+from goal_tree import GoalTree
+from habit_tracker import HabitTracker
+from scheduler import Scheduler
 
-TEAMMATES_DATA = {  # sections owned by Sarah; they must survive untouched
+TEAMMATES_DATA = {  
     "tasks": [{"id": "a1b2c3d4", "title": "Essay draft", "priority": 1, "due_date": "2026-12-01"}],
     "dependencies": {"a1b2c3d4": []},
 }
@@ -37,12 +28,9 @@ def save_all(path, extra, goals, schedule, habits):
 def load_all(path):
     with open(path, encoding="utf-8") as file:
         data = json.load(file)
-    return (
-        data,
-        GoalTree.from_dict(data.get("goals", [])),
-        Scheduler.from_dict(data.get("schedule", {})),
-        HabitTracker.from_dict(data.get("habits", [])),
-    )
+    return (data, GoalTree.from_dict(data.get("goals", [])),
+            Scheduler.from_dict(data.get("schedule", {})),
+            HabitTracker.from_dict(data.get("habits", [])))
 
 
 class TestJsonRoundTrip(unittest.TestCase):
@@ -63,7 +51,7 @@ class TestJsonRoundTrip(unittest.TestCase):
         self.schedule.add_item("Gym", "2026-12-01", "10:00", "11:00")
 
         self.habits = HabitTracker()
-        with patch("core.habits.habit_tracker.get_today", return_value=date(2026, 12, 1)):
+        with patch("habit_tracker.get_today", return_value=date(2026, 12, 1)):
             study = self.habits.add_habit("Study")
             for day in ("2026-11-30", "2026-12-01"):
                 self.habits.check_in(study.id, day)
@@ -117,7 +105,7 @@ class TestJsonRoundTrip(unittest.TestCase):
         save_all(self.path, {}, self.goals, self.schedule, self.habits)
         with open(self.path, encoding="utf-8") as file:
             text = file.read()
-        self.assertIn('"completed_dates": [', text)  # sets were saved as lists
+        self.assertIn('"completed_dates": [', text)   
         self.assertNotIn("set(", text)
 
 
