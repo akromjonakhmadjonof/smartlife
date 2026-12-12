@@ -1,14 +1,3 @@
-"""Data classes for SmartLife: Task, Goal, ScheduleItem and Habit.
-
-Each class is a plain record (a Python dataclass). The interesting data
-structures (hash map, heap, graph) live in task_manager.py and
-dependencies.py; these classes only hold data.
-
-Every class has:
-  - to_dict():   turn the object into a dict of plain JSON values
-                 (dates and times become ISO strings like "2026-12-01").
-  - from_dict(): the reverse, used when loading smartlife_data.json.
-"""
 
 from __future__ import annotations
 
@@ -16,7 +5,6 @@ from dataclasses import dataclass, field
 from datetime import date, time
 from typing import Optional
 
-# small helpers for converting dates/times to and from strings
 
 
 def _date_to_str(d: Optional[date]) -> Optional[str]:
@@ -35,8 +23,8 @@ def _str_to_time(s: str) -> time:
     return time.fromisoformat(s)
 
 
-# Priority levels: a LOWER number means MORE urgent. This matches Python's
-# heapq, which is a min-heap (the smallest item is always on top).
+# Priority levels: a LOWER number means MORE urgent. 
+# heapq, min-heap (the smallest item is always on top).
 PRIORITY_HIGH = 1
 PRIORITY_MEDIUM = 3
 PRIORITY_LOW = 5
@@ -48,15 +36,14 @@ STATUS_DONE = "done"
 @dataclass
 class Task:
     """One to-do item."""
-
     id: int
     title: str
     description: str = ""
-    priority: int = PRIORITY_MEDIUM  # 1 (high) .. 5 (low)
+    priority: int = PRIORITY_MEDIUM       # 1 (high) .. 5 (low)
     due_date: Optional[date] = None
-    status: str = STATUS_TODO  # "todo" or "done"
-    estimated_minutes: int = 30  # used by the auto-scheduler
-    goal_id: Optional[int] = None  # the Goal this task counts toward
+    status: str = STATUS_TODO             # "todo" or "done"
+    estimated_minutes: int = 30           # used by the auto-scheduler
+    goal_id: Optional[int] = None         # the Goal this task counts toward
 
     @property
     def is_done(self) -> bool:
@@ -90,14 +77,13 @@ class Task:
 
 @dataclass
 class Goal:
-    """A longer-term goal. parent_id lets goals form a tree (sub-goals)."""
-
+    
     id: int
     title: str
     description: str = ""
     target_date: Optional[date] = None
     parent_id: Optional[int] = None
-    progress: float = 0.0  # 0-100, used when no tasks are linked
+    progress: float = 0.0                 # 0-100, used when no tasks are linked
 
     def to_dict(self) -> dict:
         return {
@@ -123,12 +109,7 @@ class Goal:
 
 @dataclass
 class ScheduleItem:
-    """A time block on one day, e.g. a class 10:00-11:15.
-
-    task_id is set when the block was created for a Task (by auto-schedule).
-    id is None for a block that has been planned but not saved yet.
-    """
-
+    
     id: Optional[int]
     title: str
     day: date
@@ -160,11 +141,10 @@ class ScheduleItem:
 
 @dataclass
 class Habit:
-    """A repeating habit and the days it was completed."""
-
+    
     id: int
     name: str
-    frequency: str = "daily"  # "daily" or "weekly"
+    frequency: str = "daily"              # "daily" or "weekly"
     completed_dates: list[date] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -181,5 +161,6 @@ class Habit:
             id=d["id"],
             name=d["name"],
             frequency=d.get("frequency", "daily"),
-            completed_dates=[date.fromisoformat(s) for s in d.get("completed_dates", [])],
+            completed_dates=[date.fromisoformat(s)
+                             for s in d.get("completed_dates", [])],
         )
