@@ -14,7 +14,6 @@ _NO_DUE = date.max
 
 
 def _due_label(d: date, today: date) -> str:
-    """Heading for a due-date group, e.g. "Today" or "Fri 4 Dec 2026"."""
     days_away = (d - today).days
     if days_away == 0:
         return "Today"
@@ -53,7 +52,7 @@ class TaskManager:
         while self._heap and self._heap[0][-1] is _REMOVED:
             heapq.heappop(self._heap)
 
-    # CRUD
+    
     def add_task(self, title: str, priority: int = 3,
                  due_date: Optional[date] = None, estimated_minutes: int = 30,
                  goal_id: Optional[int] = None, description: str = "") -> Task:
