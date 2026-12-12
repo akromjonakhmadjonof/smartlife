@@ -1,12 +1,4 @@
-"""
-Checks that my three modules save into and load from ONE JSON file shaped like the
-Storage sketch in Sarah's data structure diagram:
 
-    { "tasks": [...], "dependencies": {...}, "goals": [...], "schedule": {...}, "habits": [...] }
-
-This test uses its own tiny save/load helpers. It does NOT test Sarah's real Storage class
-(not available to me); see the checklist in the documentation.
-"""
 import json
 import os
 import tempfile
@@ -18,7 +10,7 @@ from goal_tree import GoalTree
 from habit_tracker import HabitTracker
 from scheduler import Scheduler
 
-TEAMMATES_DATA = {  # sections owned by Sarah; they must survive untouched
+TEAMMATES_DATA = {  
     "tasks": [{"id": "a1b2c3d4", "title": "Essay draft", "priority": 1, "due_date": "2026-12-01"}],
     "dependencies": {"a1b2c3d4": []},
 }
@@ -113,7 +105,7 @@ class TestJsonRoundTrip(unittest.TestCase):
         save_all(self.path, {}, self.goals, self.schedule, self.habits)
         with open(self.path, encoding="utf-8") as file:
             text = file.read()
-        self.assertIn('"completed_dates": [', text)   # sets were saved as lists
+        self.assertIn('"completed_dates": [', text)   
         self.assertNotIn("set(", text)
 
 
