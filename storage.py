@@ -1,18 +1,3 @@
-"""Storage: save and load all SmartLife data as one JSON file.
-
-SAFE SAVING:
-  - save() writes to "<file>.tmp" first, then os.replace() renames it over
-    the real file. A rename is atomic on the same disk, so if the app
-    crashes mid-save the old file is still complete.
-  - load() never crashes on a bad file: if smartlife_data.json is not
-    valid JSON, it is renamed to "<file>.bak" (so nothing is lost) and
-    empty data is returned.
-
-The file holds one dict:
-    {"version": 1, "tasks": {...TaskManager.to_dict()...},
-     "goals": [...], "schedule": [...], "habits": [...]}
-"""
-
 from __future__ import annotations
 
 import json
@@ -76,7 +61,6 @@ class AppData:
 
 
 def load_app(storage: Storage) -> AppData:
-    """Read the JSON file and rebuild the objects. Call once at startup."""
     data = storage.load()
     try:
         return AppData(
@@ -94,7 +78,6 @@ def load_app(storage: Storage) -> AppData:
 
 
 def save_app(storage: Storage, app: AppData) -> None:
-    """Turn the objects back into dicts and save. Call when the app closes."""
     storage.save({
         "version": FORMAT_VERSION,
         "tasks": app.tasks.to_dict(),
