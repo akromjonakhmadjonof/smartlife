@@ -1,25 +1,4 @@
-"""
-calendar_view.py - Canvas-style month calendar drawn with Tkinter (Safina)
 
-All the logic lives in calendar_logic.py. This file only draws the widgets.
-
-HOW TO ADD IT TO THE APP (Akromnjon): in SmartLifeApp.build_tabs() add a tab like this:
-
-    from calendar_view import CalendarView
-    self.calendar_view = CalendarView(notebook, self, on_day_selected=self.show_events)
-    notebook.add(self.calendar_view, text="Calendar")
-
-CalendarView(parent, app) reads  app.schedule  (Scheduler)  and  app.tasks  (TaskManager)
-EVERY TIME it redraws, so it still works after Storage loads new objects into the app.
-
-HOW IT REFRESHES: call  self.calendar_view.refresh()  at the end of SmartLifeApp.refresh(),
-or, without touching anything else, fire this event after any data change:
-
-    self.root.event_generate("<<SmartLifeDataChanged>>")
-
-NOTE: this file could NOT be run where it was written (no Tkinter installed there).
-Run demo_calendar_window.py on a computer with Tkinter to check how it looks.
-"""
 import tkinter as tk
 from tkinter import ttk, messagebox
 from datetime import date
@@ -32,11 +11,11 @@ DATA_CHANGED_EVENT = "<<SmartLifeDataChanged>>"
 
 WHITE = "#FFFFFF"
 OTHER_MONTH_BG = "#F5F5F5"
-TODAY_BG = "#FFF2CC"            # today's cell
-ACTIVITY_BG = "#D9EAD3"         # green: activity from the Scheduler
-TASK_BG = "#CFE2F3"             # blue: task deadline
-DONE_BG = "#E7E7E7"             # grey: completed task
-CONFLICT_BG = "#F4CCCC"         # red: activity that overlaps another one
+TODAY_BG = "#FFF2CC"            
+ACTIVITY_BG = "#D9EAD3"         
+TASK_BG = "#CFE2F3"             
+DONE_BG = "#E7E7E7"             
+CONFLICT_BG = "#F4CCCC"         
 BORDER = "#BBBBBB"
 SELECTED_BORDER = "#3D85C6"
 CONFLICT_BORDER = "#CC0000"
@@ -47,13 +26,13 @@ SMALL_FONT = ("Helvetica", 8)
 class CalendarView(tk.Frame):
     def __init__(self, parent, app, on_day_selected=None):
         super().__init__(parent, bg=WHITE)
-        self.app = app                          # must have .schedule and .tasks
-        self.on_day_selected = on_day_selected  # optional function(day_text)
+        self.app = app                          
+        self.on_day_selected = on_day_selected  
         self.model = CalendarModel()
-        self.cell_dates = []     # the date of each of the 42 boxes
-        self.cell_events = []    # for each box: the events SHOWN in it
-        self.cells = []          # for each box: (box, number label, event labels, "+N more" label)
-        self.selected_events = []  # events in the list under the calendar
+        self.cell_dates = []     
+        self.cell_events = []    
+        self.cells = []          
+        self.selected_events = []  
         self._build_header()
         self._build_grid()
         self._build_details()
@@ -61,9 +40,7 @@ class CalendarView(tk.Frame):
         self.bind_all(DATA_CHANGED_EVENT, self._on_data_changed)
         self.refresh()
 
-    # ------------------------------------------------------------------
     # Building the widgets
-    # ------------------------------------------------------------------
     def _build_header(self):
         bar = tk.Frame(self, bg=WHITE)
         bar.pack(fill="x", padx=4, pady=(6, 6))
@@ -122,9 +99,7 @@ class CalendarView(tk.Frame):
             tk.Label(legend, text="   ", bg=color, relief="solid", borderwidth=1).pack(side="left")
             tk.Label(legend, text=text, bg=WHITE).pack(side="left", padx=(3, 12))
 
-    # ------------------------------------------------------------------
     # Button and mouse actions
-    # ------------------------------------------------------------------
     def _previous_month(self):
         self.model.previous_month()
         self.refresh()
@@ -150,11 +125,10 @@ class CalendarView(tk.Frame):
         self.select_date(self.cell_dates[index])
 
     def _click_event(self, index, slot):
-        """Clicking an event inside a calendar box shows its details."""
         day = self.cell_dates[index]
         shown = self.cell_events[index]
-        clicked = shown[slot] if slot < len(shown) else None  # read BEFORE redrawing
-        self.select_date(day)  # may switch month, so the boxes change
+        clicked = shown[slot] if slot < len(shown) else None  
+        self.select_date(day)  
         if clicked is not None:
             self._show_details(clicked)
 
@@ -175,16 +149,12 @@ class CalendarView(tk.Frame):
             self.on_day_selected(self.model.selected.isoformat())
 
     def select_date(self, day):
-        """Select a date (a datetime.date), show its month, and tell the app."""
         self.model.select_day(day)
         self.refresh()
         self._notify()
 
-    # ------------------------------------------------------------------
     # Drawing
-    # ------------------------------------------------------------------
     def refresh(self):
-        """Redraw everything from the CURRENT Scheduler and TaskManager data."""
         today = date.today()
         scheduler = self.app.schedule
         task_manager = getattr(self.app, "tasks", None)
