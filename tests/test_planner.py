@@ -1,5 +1,3 @@
-"""Tests for planner.py."""
-
 import unittest
 from datetime import date, time
 
@@ -83,7 +81,7 @@ class TestAcceptPlan(unittest.TestCase):
         tm.add_task("a", priority=1)
         tm.add_task("b", priority=2)
         planned, _ = auto_schedule(tm, DAY)
-        schedule = []                     # stands in for the Scheduler
+        schedule = []                    
         accept_plan(planned, schedule.append)
         self.assertEqual([s.title for s in schedule], ["a", "b"])
 
