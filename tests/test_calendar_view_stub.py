@@ -1,14 +1,4 @@
-"""
-Smoke test for calendar_view.py using a FAKE Tkinter.
 
-!!! This is NOT a visual test. !!!
-It only proves that the code in calendar_view.py runs without Python errors (wrong names,
-bad arguments, crashes in refresh() and in the click handlers) and that the right text and
-colors are passed to the widgets. It cannot show how the real window looks.
-
-If real Tkinter is installed, this whole file is skipped and nothing is replaced.
-Use demo_calendar_window.py to look at the real calendar.
-"""
 import importlib.util
 import sys
 import types
@@ -20,9 +10,8 @@ REAL_TK = importlib.util.find_spec("tkinter") is not None
 
 
 class FakeWidget:
-    """Remembers its settings, bindings and text. Any other method call does nothing."""
     created = []
-    picked = ()   # pretend nothing is selected in a Listbox
+    picked = ()   
 
     def __init__(self, parent=None, **options):
         self.options = dict(options)
@@ -53,7 +42,7 @@ class FakeWidget:
     def curselection(self):
         return self.picked
 
-    def __getattr__(self, name):          # pack, grid, grid_columnconfigure, ...
+    def __getattr__(self, name):         
         return MagicMock()
 
 
@@ -84,7 +73,6 @@ class FakeTaskManager:
 
 
 class FakeApp:
-    """Looks like SmartLifeApp: .schedule and .tasks."""
     def __init__(self, schedule, tasks):
         self.schedule, self.tasks = schedule, tasks
 
@@ -132,10 +120,10 @@ class TestCalendarViewWithFakeTk(unittest.TestCase):
     def test_cell_shows_events_with_colors_and_more_link(self):
         box, number, labels, more = self.cell_for(date(2026, 12, 1))
         self.assertEqual(labels[0].options["text"], "09:00 Lecture")
-        self.assertEqual(labels[0].options["bg"], self.module.CONFLICT_BG)    # overlaps Gym
+        self.assertEqual(labels[0].options["bg"], self.module.CONFLICT_BG)    
         self.assertEqual(labels[1].options["text"], "10:00 Gym")
-        self.assertEqual(more.options["text"], "+3 more")                     # 6 events, 3 shown
-        self.assertTrue(number.options["text"].startswith("!"))               # conflict marker
+        self.assertEqual(more.options["text"], "+3 more")                     
+        self.assertTrue(number.options["text"].startswith("!"))               
 
     def test_task_deadline_cell(self):
         _, _, labels, more = self.cell_for(date(2026, 12, 3))
@@ -170,19 +158,19 @@ class TestCalendarViewWithFakeTk(unittest.TestCase):
 
     def test_clicking_a_grey_day_event_shows_the_right_event_after_month_switch(self):
         self.schedule.add_item("Dec 31 party", "2026-12-31", "20:00", "23:00")
-        self.view._next_month()                      # January grid still shows Dec 27-31 in grey
+        self.view._next_month()                      
         self.module.messagebox.showinfo.reset_mock()
         index = self.view.cell_dates.index(date(2026, 12, 31))
         self.view.cells[index][2][0].bindings["<Button-1>"](None)
         self.assertIn("Dec 31 party", self.module.messagebox.showinfo.call_args[0][1])
-        self.assertEqual(self.view.model.month, 12)   # clicking switched back to December
+        self.assertEqual(self.view.model.month, 12)   
 
     def test_double_click_on_list_shows_details(self):
         self.module.messagebox.showinfo.reset_mock()
         self.view.details_list.picked = (1,)
         self.view.details_list.bindings["<Double-Button-1>"](None)
         self.assertIn("Gym", self.module.messagebox.showinfo.call_args[0][1])
-        self.view.details_list.picked = (99,)         # out of range: must not crash
+        self.view.details_list.picked = (99,)         
         self.view.details_list.bindings["<Double-Button-1>"](None)
 
     def test_month_and_year_buttons(self):
@@ -204,7 +192,6 @@ class TestCalendarViewWithFakeTk(unittest.TestCase):
         self.assertEqual(self.selected[-1], "2026-12-01")
 
     def test_refresh_event_uses_new_data_after_loading(self):
-        # Storage creates a NEW Scheduler object when it loads a file; the app swaps it in.
         from scheduler import Scheduler
         self.app.schedule = Scheduler.from_dict({})
         self.view.bindings[self.module.DATA_CHANGED_EVENT](None)
