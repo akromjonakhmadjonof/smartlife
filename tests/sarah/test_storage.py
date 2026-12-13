@@ -1,14 +1,12 @@
-"""Tests for storage.py."""
-
 import os
 import tempfile
 import unittest
 
 from datetime import date, time
 
-from core.models import Goal, Habit, ScheduleItem
-from core.storage import AppData, Storage, empty_data, load_app, save_app
-from core.tasks.task_manager import TaskManager
+from models import Goal, Habit, ScheduleItem
+from storage import AppData, Storage, empty_data, load_app, save_app
+from task_manager import TaskManager
 
 
 class TestStorage(unittest.TestCase):
@@ -68,14 +66,14 @@ class TestWholeApp(unittest.TestCase):
         draft = app.tasks.add_task("draft", due_date=date(2026, 12, 5))
         app.tasks.add_dependency(draft.id, research.id)
         app.goals.append(goal)
-        app.schedule.append(
-            ScheduleItem(id=1, title="Class", day=date(2026, 12, 1), start=time(10), end=time(11))
-        )
+        app.schedule.append(ScheduleItem(id=1, title="Class", day=date(2026, 12, 1),
+                                         start=time(10), end=time(11)))
         app.habits.append(Habit(id=1, name="Run"))
         save_app(self.storage, app)
 
         again = load_app(self.storage)
-        self.assertEqual([t.title for t in again.tasks.suggested_order()], ["research", "draft"])
+        self.assertEqual([t.title for t in again.tasks.suggested_order()],
+                         ["research", "draft"])
         self.assertEqual(again.goals, app.goals)
         self.assertEqual(again.schedule, app.schedule)
         self.assertEqual(again.habits, app.habits)

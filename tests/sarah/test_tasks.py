@@ -1,25 +1,23 @@
-"""Tests for models.py, dependencies.py and task_manager.py."""
-
 import unittest
 from datetime import date, time
 
-from core.tasks.dependencies import CycleError, DependencyGraph
-from core.models import Goal, Habit, ScheduleItem, Task
-from core.tasks.task_manager import TaskManager
+from dependencies import CycleError, DependencyGraph
+from models import Goal, Habit, ScheduleItem, Task
+from task_manager import TaskManager
 
 TODAY = date(2026, 12, 1)
 
 
 class TestModels(unittest.TestCase):
     def test_task_round_trip(self):
-        t = Task(id=1, title="Essay", due_date=TODAY, goal_id=4, estimated_minutes=90)
+        t = Task(id=1, title="Essay", due_date=TODAY, goal_id=4,
+                 estimated_minutes=90)
         self.assertEqual(Task.from_dict(t.to_dict()), t)
 
     def test_other_models_round_trip(self):
         g = Goal(id=1, title="Pass 462", target_date=TODAY, progress=25.0)
-        s = ScheduleItem(
-            id=2, title="Class", day=TODAY, start=time(10), end=time(11, 15), task_id=3
-        )
+        s = ScheduleItem(id=2, title="Class", day=TODAY,
+                         start=time(10), end=time(11, 15), task_id=3)
         h = Habit(id=3, name="Run", completed_dates=[TODAY])
         self.assertEqual(Goal.from_dict(g.to_dict()), g)
         self.assertEqual(ScheduleItem.from_dict(s.to_dict()), s)
@@ -86,7 +84,8 @@ class TestTaskManagerCrud(unittest.TestCase):
     def test_search_is_case_insensitive(self):
         self.tm.add_task("Lab report", description="physics")
         self.tm.add_task("Groceries")
-        self.assertEqual([t.title for t in self.tm.search("PHYS")], ["Lab report"])
+        self.assertEqual([t.title for t in self.tm.search("PHYS")],
+                         ["Lab report"])
 
 
 class TestPriorityQueue(unittest.TestCase):
@@ -117,7 +116,8 @@ class TestPriorityQueue(unittest.TestCase):
         self.tm.add_task("a", priority=2)
         b = self.tm.add_task("b", priority=4)
         self.tm.update_task(b.id, priority=1)
-        self.assertEqual([t.title for t in self.tm.tasks_by_priority()], ["b", "a"])
+        self.assertEqual([t.title for t in self.tm.tasks_by_priority()],
+                         ["b", "a"])
 
     def test_priority_changed_back_is_not_duplicated(self):
         t = self.tm.add_task("a", priority=3)
@@ -136,8 +136,10 @@ class TestDatesAndGoals(unittest.TestCase):
         done = self.tm.add_task("done late", due_date=date(2026, 11, 2))
         self.tm.complete_task(done.id)
         self.tm.add_task("today", due_date=TODAY)
-        self.assertEqual([t.title for t in self.tm.tasks_due_on(TODAY)], ["today"])
-        self.assertEqual([t.title for t in self.tm.overdue_tasks(TODAY)], ["older", "old"])
+        self.assertEqual([t.title for t in self.tm.tasks_due_on(TODAY)],
+                         ["today"])
+        self.assertEqual([t.title for t in self.tm.overdue_tasks(TODAY)],
+                         ["older", "old"])
 
     def test_goal_progress_and_unlink(self):
         a = self.tm.add_task("a", goal_id=7)
@@ -163,14 +165,11 @@ class TestGroupedByDue(unittest.TestCase):
         groups = tm.tasks_grouped_by_due(TODAY)
         self.assertEqual(
             [(label, [t.title for t in tasks]) for label, tasks in groups],
-            [
-                ("Overdue", ["late"]),
-                ("Today", ["today high", "today low"]),
-                ("Tomorrow", ["tomorrow"]),
-                ("Fri 4 Dec 2026", ["later"]),
-                ("No due date", ["no date"]),
-            ],
-        )
+            [("Overdue", ["late"]),
+             ("Today", ["today high", "today low"]),
+             ("Tomorrow", ["tomorrow"]),
+             ("Fri 4 Dec 2026", ["later"]),
+             ("No due date", ["no date"])])
 
     def test_done_tasks_hidden_unless_asked(self):
         tm = TaskManager()
@@ -209,7 +208,8 @@ class TestTaskDependencies(unittest.TestCase):
 
     def test_to_dict_round_trip(self):
         copy = TaskManager.from_dict(self.tm.to_dict())
-        self.assertEqual([t.title for t in copy.suggested_order()], ["email", "research", "draft"])
+        self.assertEqual([t.title for t in copy.suggested_order()],
+                         ["email", "research", "draft"])
         self.assertEqual(copy.add_task("new").id, 4)
 
 
