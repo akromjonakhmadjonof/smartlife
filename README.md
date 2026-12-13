@@ -1,90 +1,226 @@
 # SmartLife
 
-A Tkinter planner connecting Sarah's task engine and Safina's goals, schedule, calendar logic, and habits.
+SmartLife is a desktop planner built with Python and Tkinter. It brings tasks, goals, habits, and daily schedules into one app so you can organize your work and track your progress.
 
-## Run
+Your information is saved locally on your computer. No account, API key, or database server is needed.
 
-From the project folder:
-
-```sh
-.venv/bin/python main.py
-```
-
-Or run `main.py` in PyCharm with the project's Python interpreter. On another computer, use Python 3.10 or later with Tkinter installed. No pip packages are required.
-
-The interface follows the supplied lavender dashboard design: a left sidebar, rounded white cards, purple accents, a central workspace, and a profile/task sidebar. It uses Inter when available, then Helvetica Neue or Arial. The default window is 1440×900, with a minimum size of 1260×820. No sample data is added to your saved file.
+[GitHub repository](https://github.com/akromjonakhmadjonof/smartlife)
 
 ## Features
 
-- **Dashboard:** a clickable month calendar, task checkboxes, live progress and totals, ongoing tasks, and recent changes.
-- **Search:** search tasks, goals, and habits together from the top bar. Press Enter to see results; Command-F or Control-F focuses search.
-- **Tasks:** add, edit, delete, complete/reopen, search, priority and deadline views, suggested work order, prerequisites, and goal links.
-- **Goals:** goals and nested subgoals, rename, complete/reopen a subtree, progress, and linked-task progress/details.
-- **Schedule:** add/edit/delete activities, browse dates and a month calendar, see task deadlines and overlapping activities, and preview/accept an automatic task plan. Existing task blocks are kept; repeated planning does not duplicate them.
-- **Habits:** add, rename, delete, historical check-ins and undo, current/best streaks, weekly completion, and history.
-- **Analytics:** current task/goal completion and actual habit check-ins over the last seven days.
-- **Settings:** edit your profile name/subtitle, view the saved-file location, save, and refresh.
+| Page | What you can do |
+| --- | --- |
+| Dashboard | View your calendar, check off tasks, see progress, and review recent changes. |
+| Tasks | Add, edit, delete, complete, and reopen tasks. Set priorities and deadlines, add prerequisites, and link tasks to goals. |
+| Goals | Create goals and subgoals, update their status, and view progress and linked tasks. |
+| Habits | Record check-ins for today or an earlier date, undo check-ins, and view history and streaks. |
+| Schedule | Manage activities, view task deadlines, check overlapping activities, and preview an automatic daily plan. |
+| Analytics | View task and goal completion and habit check-ins from the last seven days. |
+| Settings | Change your profile name and subtitle, view the saved-file location, and save or refresh the app. |
 
-Each successful change saves automatically. The **Save** button retries saving if needed; closing saves any remaining changes. A failed save leaves the window open and retains changes in memory. **Refresh** redraws the current in-memory data without discarding unsaved changes.
+The search bar finds tasks, goals, and habits. Press **Enter** to search, or use **Command + F** on macOS or **Ctrl + F** on Windows/Linux to focus the search bar.
 
-Use one app window at a time. Before saving, the app checks whether the file changed outside that window and refuses to overwrite a newer version. Closing an unchanged window does not write its old copy. This check does not merge edits or support simultaneous writes from multiple processes.
+## Requirements
 
-Data is stored in `data/smartlife.json`, relative to this project rather than the terminal's working directory. This folder is ignored by Git. Damaged files are preserved as uniquely named `.bak` copies, and the app reports the recovery. Unreadable files prevent startup rather than being replaced.
+- Python **3.10 or later**.
+- Tkinter installed for the Python interpreter you use.
+- A graphical desktop to display the app.
+- Enough screen space for the minimum window size of **1260 × 820**.
 
-## Organization
+The app uses Python's standard library. There are no third-party packages to install with `pip`.
 
-```text
-smart-life/
-├── main.py                 # Application entry point
-├── core/                   # Teammates' functional modules
-│   ├── models.py           # Sarah's shared data models
-│   ├── storage.py          # JSON storage
-│   ├── tasks/              # Task manager and dependency graph
-│   ├── goals/              # Goals and goal tree
-│   ├── habits/             # Habits and habit tracker
-│   └── schedule/           # Scheduler, time blocks, calendar logic, planner
-├── ui/                     # App shell, feature screens, and shared dialogs
-├── tests/
-│   ├── sarah/              # Sarah's original functional tests
-│   ├── safina/             # Safina's original functional tests
-│   └── test_*.py           # App, UI, and saved-data tests
-└── data/                   # Local saved data; ignored by Git
-```
+## Download the project
 
-`ui/app.py` opens the window, creates the four managers, and loads/saves data. Each feature file handles its own screen and calls the corresponding manager directly. `ui/theme.py` supplies colors, fonts, rounded cards, and icons; `ui/shell.py` handles navigation, search, and the profile sidebar. `ui/common.py` contains buttons, tables, selection, forms, and text dialogs.
+### Option 1: Download a ZIP
 
-Profile settings and the last 50 UI changes are stored in a separate `ui` section of the same JSON file. Existing saved files without that section still load normally. Dashboard statistics come from the managers; recent updates record changes made through the interface.
+1. Open the [SmartLife repository](https://github.com/akromjonakhmadjonof/smartlife).
+2. Click the green **Code** button, then **Download ZIP**.
+3. Extract the ZIP file.
+4. Open the extracted folder, usually named `smartlife-main`.
 
-Task form validation lives in `ui/tasks.py`; calendar display and planning conversions live in `ui/calendar.py` and `ui/planner.py`. Existing saved data remains in the project's `data/smartlife.json`.
+Run the app from the extracted folder, not from inside the ZIP file.
 
-The folders use ordinary imports without `__init__.py` files or extra package setup.
+### Option 2: Clone with Git
 
-## Original modules
-
-Imported from the fetched branch versions:
-
-- `sarah-task-engine` at `05ea5f8`: `models.py`, `dependencies.py`, `task_manager.py`, `planner.py`, `storage.py`.
-- `safina` at `e70a964`: `goals.py`, `goal_tree.py`, `habits.py`, `habit_tracker.py`, `schedule_item.py`, `scheduler.py`, `calendar_logic.py`.
-
-All 12 functional modules are retained under `core/`. Their function signatures and logic are unchanged; import paths and formatting match the project organization. Python files use four-space indentation and consistent line wrapping. Sarah's alternate model classes and whole-app storage helpers are retained. The app reads JSON once at startup, restores each manager with `from_dict`, and saves through Sarah's `Storage.save`.
-
-Safina's original `calendar_view.py` and its UI-specific stub test are replaced by the new native-themed calendar and real Tkinter workflow tests. Generated bytecode and IDE files are excluded.
-
-Deleting a goal unlinks its tasks, including tasks linked to removed subgoals. Deleting a task preserves its scheduled activities and clears their task links. Goal/subgoal progress and linked-task progress are shown separately; neither silently changes the other.
-
-## Tests
-
-Run each test folder:
+If Git is installed, open a terminal and run:
 
 ```sh
-.venv/bin/python -m unittest discover -s tests -v
-.venv/bin/python -m unittest discover -s tests/sarah -v
-.venv/bin/python -m unittest discover -s tests/safina -v
+git clone https://github.com/akromjonakhmadjonof/smartlife.git
+cd smartlife
 ```
 
-The UI tests require a graphical desktop and use temporary data files. They cover real forms, selection, validation, dependencies, goal links, check-ins, calendar events, planning, persistence, and failed saves.
+Both options give you the project files, including `main.py`, `core/`, and `ui/`.
 
-## Original project diagrams
+## Run the app
 
-<img width="953" height="581" alt="SmartLife project diagram" src="https://github.com/user-attachments/assets/d9dd01b7-b517-4cf1-8405-b451b914b3c5" />
-<img width="808" height="573" alt="SmartLife project diagram" src="https://github.com/user-attachments/assets/8f6e7656-c623-4392-8559-d2b02b398222" />
+Install Python from [python.org](https://www.python.org/downloads/) if it is not already installed. Open a terminal in the project folder containing `main.py`.
+
+### Windows
+
+Check Python and Tkinter:
+
+```powershell
+py --version
+py -m tkinter
+```
+
+The second command should open a small Tkinter test window. Close it, then start SmartLife:
+
+```powershell
+py main.py
+```
+
+If your installation uses `python` instead of `py`, use `python` in these commands.
+
+### macOS or Linux
+
+Check Python and Tkinter:
+
+```sh
+python3 --version
+python3 -m tkinter
+```
+
+Close the Tkinter test window, then start SmartLife:
+
+```sh
+python3 main.py
+```
+
+If Tkinter is missing, see the troubleshooting section below.
+
+### Run in PyCharm
+
+1. Open the downloaded or cloned project folder in PyCharm.
+2. Select a Python 3.10 or later interpreter with Tkinter available.
+3. Open `main.py`.
+4. Right-click the file and select **Run 'main'**.
+
+A virtual environment is optional because the project has no third-party dependencies. If you use one, run the app with that environment's Python interpreter.
+
+## First steps
+
+The app starts empty on the first launch. It does not add sample tasks or habits.
+
+1. Open **Goals** and create a goal, such as “Finish the course project.”
+2. Open **Tasks**, click **Add**, and enter a task. You can choose a priority, deadline, estimated duration, and linked goal.
+3. Open **Schedule** to add activities. Use **Plan day** to preview where unfinished tasks can fit, then select **Accept plan** to add them.
+4. Open **Habits** to create a habit and record a check-in.
+5. Return to **Dashboard** or **Analytics** to see your progress.
+
+### Input formats and behavior
+
+- Dates use `YYYY-MM-DD`, for example `2026-12-13`.
+- Activity times use 24-hour `HH:MM`, for example `14:30`.
+- Task priorities range from **1 (highest)** to **5 (lowest)**.
+- Estimated task duration is entered in minutes and must be greater than zero.
+- A task's due date is optional.
+- Task prerequisites must be completed before the dependent task can be completed. Dependency loops are rejected.
+- Planning preserves existing task blocks and avoids adding them again. A preview only changes the schedule after you accept it.
+- Goal/subgoal progress and linked-task progress are shown separately.
+- Deleting a goal keeps its tasks and removes their goal links. Deleting a task keeps its scheduled activities and clears their task links.
+
+## Saving your data
+
+Changes save automatically. Data is stored in this file inside the project folder:
+
+```text
+data/smartlife.json
+```
+
+The file contains tasks, goals, habits, schedules, profile settings, and up to 50 recent interface changes. Its location is based on the project folder, so starting the app from a different terminal directory does not change where it saves.
+
+- Closing the app saves any remaining changes.
+- If saving fails, the app keeps your changes in memory and displays an error. Keep the window open and use **Save** in Settings to retry after fixing the problem.
+- **Refresh** redraws the current data. It does not reload the file or discard unsaved changes.
+- Damaged saved data is preserved in a uniquely named `.bak` file, and the app shows a recovery warning.
+- If the saved file cannot be accessed, the app stops startup instead of replacing it.
+
+Use one app window at a time. The app checks for outside changes before saving and refuses to overwrite a changed file. It does not merge changes from multiple windows.
+
+To back up your information, close the app and copy `data/smartlife.json` to a safe location. If you move to a new project copy, keep that file in its `data/` folder. The `data/` folder is ignored by Git and is not included in a fresh download.
+
+## Project structure
+
+```text
+smartlife/
+├── main.py                  # Starts the application
+├── core/
+│   ├── models.py            # Shared data models
+│   ├── storage.py           # JSON storage helpers
+│   ├── tasks/               # Task manager and dependency graph
+│   ├── goals/               # Goals and goal tree
+│   ├── habits/              # Habits and check-in tracking
+│   └── schedule/            # Scheduling, calendar logic, and planning
+├── ui/
+│   ├── app.py               # Main application and save/load handling
+│   ├── shell.py             # Navigation, search bar, and profile area
+│   ├── dashboard.py         # Dashboard
+│   ├── tasks.py             # Task screen and forms
+│   ├── goals.py             # Goal screen and forms
+│   ├── habits.py            # Habit screen and forms
+│   ├── schedule.py          # Schedule screen
+│   ├── calendar.py          # Calendar window
+│   ├── planner.py           # Planning window and module connections
+│   ├── analytics.py         # Progress displays
+│   ├── settings.py          # Profile and save controls
+│   ├── common.py            # Shared forms, tables, and dialogs
+│   └── theme.py             # Colors, fonts, and drawing helpers
+├── tests/
+│   ├── sarah/               # Task, dependency, planner, and storage tests
+│   ├── safina/              # Goal, habit, schedule, and calendar tests
+│   └── test_*.py            # Application, interface, and integration tests
+└── data/                    # Created when data is saved; ignored by Git
+```
+
+`SmartLifeApp` creates the managers and pages. Each feature page calls the corresponding manager. Shared interface helpers keep forms and styling consistent across the app.
+
+## Run the tests
+
+From the project folder, run all three commands to cover the application and both sets of module tests.
+
+On macOS or Linux:
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests/sarah -v
+python3 -m unittest discover -s tests/safina -v
+```
+
+On Windows:
+
+```powershell
+py -m unittest discover -s tests -v
+py -m unittest discover -s tests/sarah -v
+py -m unittest discover -s tests/safina -v
+```
+
+Use the same Python interpreter that runs the app. The interface tests require a graphical desktop and use temporary data files. They cover forms, validation, navigation, dependencies, goal links, check-ins, calendar events, planning, persistence, and failed saves.
+
+## Troubleshooting
+
+| Problem | What to check |
+| --- | --- |
+| `python3`, `python`, or `py` is not found | Install Python and reopen your terminal. Use the command available for your installation. |
+| `No module named tkinter` or `_tkinter` | Install Tkinter for the interpreter you are using. On Windows/macOS, check your Python installer's Tcl/Tk support. On Ubuntu/Debian with system Python, install it with `sudo apt install python3-tk`. |
+| `main.py` cannot be found | Open a terminal in the extracted project folder. Check that `main.py`, `core/`, and `ui/` are there. |
+| The app cannot open a window or reports a display error | Run it in a graphical desktop session. A terminal-only server does not provide the display Tkinter needs. |
+| The window does not fit | The app requires a minimum window size of 1260 × 820. Check your screen resolution and display scaling. |
+| Changes cannot be saved | Check write permission for the project folder. If the file changed outside the app, preserve both versions before resolving the conflict. |
+| Fonts look different | The app uses Inter when available, then falls back to Helvetica Neue or Arial. No custom font installation is required. |
+
+## Team contributions
+
+| Member | Main contribution |
+| --- | --- |
+| Sarah | Task management, dependencies, shared models, planning functions, and storage. |
+| Safina | Goals, habits, scheduling, and calendar logic. |
+| Akromjon | Tkinter interface, shared styling, dashboard, module integration, and application testing. |
+
+## Original design diagrams
+
+These diagrams show the original project design. The current interface also includes separate page and helper classes.
+
+<img width="953" height="581" alt="SmartLife original class diagram" src="https://github.com/user-attachments/assets/d9dd01b7-b517-4cf1-8405-b451b914b3c5" />
+
+<img width="808" height="573" alt="SmartLife original data structure diagram" src="https://github.com/user-attachments/assets/8f6e7656-c623-4392-8559-d2b02b398222" />
