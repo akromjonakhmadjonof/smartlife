@@ -4,9 +4,9 @@ import unittest
 
 from datetime import date, time
 
-from models import Goal, Habit, ScheduleItem
-from storage import AppData, Storage, empty_data, load_app, save_app
-from task_manager import TaskManager
+from core.models import Goal, Habit, ScheduleItem
+from core.storage import AppData, Storage, empty_data, load_app, save_app
+from core.tasks.task_manager import TaskManager
 
 
 class TestStorage(unittest.TestCase):

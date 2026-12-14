@@ -3,11 +3,11 @@ import json
 import unittest
 from datetime import date
 
-from calendar_logic import (
+from core.schedule.calendar_logic import (
     CalendarEvent, CalendarModel, KIND_ACTIVITY, KIND_TASK, KIND_TASK_DONE, MAX_VISIBLE_EVENTS,
     conflict_lines, day_has_conflict, day_heading, events_for_day,
     month_title, month_weeks, shift_month, shorten, split_visible)
-from scheduler import Scheduler
+from core.schedule.scheduler import Scheduler
 
 
 class FakeTask:

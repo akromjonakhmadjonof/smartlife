@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date, time
 from typing import Callable, Iterable
 
-from models import ScheduleItem, Task
+from core.models import ScheduleItem, Task
 
 
 def _to_min(t: time) -> int:

@@ -5,8 +5,8 @@ import itertools
 from datetime import date
 from typing import Optional
 
-from dependencies import CycleError, DependencyGraph  
-from models import STATUS_DONE, STATUS_TODO, Task
+from core.tasks.dependencies import CycleError, DependencyGraph
+from core.models import STATUS_DONE, STATUS_TODO, Task
 
 _REMOVED = None
 

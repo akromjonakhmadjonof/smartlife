@@ -3,11 +3,11 @@ import unittest
 from datetime import date
 from unittest.mock import patch
 
-from habit_tracker import HabitTracker
+from core.habits.habit_tracker import HabitTracker
 
 
 def fixed_today(year, month, day):
-    return patch("habit_tracker.get_today", return_value=date(year, month, day))
+    return patch("core.habits.habit_tracker.get_today", return_value=date(year, month, day))
 
 
 class TestHabitTracker(unittest.TestCase):

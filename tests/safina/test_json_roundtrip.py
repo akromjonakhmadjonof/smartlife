@@ -6,9 +6,9 @@ import unittest
 from datetime import date
 from unittest.mock import patch
 
-from goal_tree import GoalTree
-from habit_tracker import HabitTracker
-from scheduler import Scheduler
+from core.goals.goal_tree import GoalTree
+from core.habits.habit_tracker import HabitTracker
+from core.schedule.scheduler import Scheduler
 
 TEAMMATES_DATA = {  
     "tasks": [{"id": "a1b2c3d4", "title": "Essay draft", "priority": 1, "due_date": "2026-12-01"}],
@@ -51,7 +51,7 @@ class TestJsonRoundTrip(unittest.TestCase):
         self.schedule.add_item("Gym", "2026-12-01", "10:00", "11:00")
 
         self.habits = HabitTracker()
-        with patch("habit_tracker.get_today", return_value=date(2026, 12, 1)):
+        with patch("core.habits.habit_tracker.get_today", return_value=date(2026, 12, 1)):
             study = self.habits.add_habit("Study")
             for day in ("2026-11-30", "2026-12-01"):
                 self.habits.check_in(study.id, day)

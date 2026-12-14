@@ -1,7 +1,7 @@
 
 from datetime import date, datetime
 
-from schedule_item import ScheduleItem
+from core.schedule.schedule_item import ScheduleItem
 
 
 

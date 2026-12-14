@@ -2,8 +2,8 @@ import json
 import unittest
 from datetime import date, datetime
 
-from schedule_item import ScheduleItem
-from scheduler import Scheduler
+from core.schedule.schedule_item import ScheduleItem
+from core.schedule.scheduler import Scheduler
 
 DAY = "2026-12-01"
 

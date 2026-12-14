@@ -6,7 +6,8 @@ from typing import Callable, Hashable, Iterable, Optional
 
 
 class CycleError(Exception):
-    
+    pass
+
 
 class DependencyGraph:
     def __init__(self) -> None:

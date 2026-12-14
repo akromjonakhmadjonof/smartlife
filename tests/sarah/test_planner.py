@@ -1,9 +1,9 @@
 import unittest
 from datetime import date, time
 
-from models import ScheduleItem
-from planner import accept_plan, auto_schedule, free_gaps
-from task_manager import TaskManager
+from core.models import ScheduleItem
+from core.schedule.planner import accept_plan, auto_schedule, free_gaps
+from core.tasks.task_manager import TaskManager
 
 DAY = date(2026, 12, 1)
 

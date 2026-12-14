@@ -1,9 +1,9 @@
 import unittest
 from datetime import date, time
 
-from dependencies import CycleError, DependencyGraph
-from models import Goal, Habit, ScheduleItem, Task
-from task_manager import TaskManager
+from core.tasks.dependencies import CycleError, DependencyGraph
+from core.models import Goal, Habit, ScheduleItem, Task
+from core.tasks.task_manager import TaskManager
 
 TODAY = date(2026, 12, 1)
 
